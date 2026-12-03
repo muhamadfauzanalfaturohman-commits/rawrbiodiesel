@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petualangan Biodiesel: Energi Hijau Nusantara</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --panel-bg: rgba(15, 23, 42, 0.94);
+      --panel-border: #38bdf8;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #090d16;
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', monospace;
+      line-height: 1.5;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1280px;
+      max-height: 800px;
+      background: #111827;
+      border: 3px solid #1e293b;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(56, 189, 248, 0.2);
+    }
+
+    canvas#worldCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* HUD Atas */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-card {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 8px 12px;
+      pointer-events: auto;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .mission-box {
+      border-color: #10b981;
+      max-width: 440px;
+      flex: 1 1 260px;
+    }
+
+    .mission-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .mission-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f1f5f9;
+      line-height: 1.35;
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-pixel {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      border: 2px solid #475569;
+      border-bottom-width: 4px;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .btn-pixel:hover {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #273549 0%, #162033 100%);
+    }
+
+    .btn-pixel:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      border-color: #6ee7b7;
+      border-bottom-color: #047857;
+      color: #022c22;
+    }
+
+    .btn-green:hover {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      border-color: #a7f3d0;
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border-color: #fcd34d;
+      border-bottom-color: #b45309;
+      color: #1c1917;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      border-color: #fca5a5;
+      border-bottom-color: #991b1b;
+      color: #fff;
+    }
+
+    .badge-k3 {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-k3.safe {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+    }
+
+    .badge-k3.unsafe {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+    }
+
+    /* HUD Bawah (Inventaris & Kontrol Sentuh) */
+    #hud-bottom {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #inventory-bar {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: auto;
+      max-width: 58%;
+    }
+
+    .inv-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .inv-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .inv-item {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .inv-item:hover {
+      border-color: #38bdf8;
+      background: #273549;
+    }
+
+    /* Kontrol Virtual Sentuh */
+    #touch-controls {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 42px);
+      grid-template-rows: repeat(3, 42px);
+      gap: 3px;
+    }
+
+    .dpad-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 2px solid #475569;
+      border-radius: 10px;
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .dpad-btn:active, .dpad-btn.pressed {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #bae6fd;
+    }
+
+    .action-touch-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      border: 3px solid #a7f3d0;
+      color: #022c22;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .action-touch-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Prompt Interaksi Mengambang */
+    #interact-prompt {
+      position: absolute;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid #fbbf24;
+      border-radius: 999px;
+      padding: 7px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fef08a;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 12;
+      pointer-events: auto;
+      cursor: pointer;
+      animation: bouncePrompt 1.2s infinite ease-in-out;
+    }
+
+    @keyframes bouncePrompt {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -4px); }
+    }
+
+    /* Dialog NPC / Narasi Bawah */
+    #dialogue-box {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 760px);
+      background: rgba(15, 23, 42, 0.97);
+      border: 3px solid #38bdf8;
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 30;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .dialogue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 8px;
+    }
+
+    .dialogue-speaker {
+      font-weight: 800;
+      font-size: 15px;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dialogue-body {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .dialogue-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Modal Layar Penuh (Kustomisasi Karakter, Mini-Game, Buku Saku) */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 40;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #0f172a;
+      border: 3px solid #38bdf8;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 860px;
+      max-height: 92%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .modal-header {
+      background: #1e293b;
+      padding: 14px 20px;
+      border-bottom: 2px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-content {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    /* Grid Kustomisasi Karakter */
+    .char-creator-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 680px) {
+      .char-creator-grid {
+        grid-template-columns: 1fr;
+      }
+      #inventory-bar {
+        max-width: 50%;
+      }
+      .dpad {
+        grid-template-columns: repeat(3, 36px);
+        grid-template-rows: repeat(3, 36px);
+      }
+    }
+
+    .preview-box {
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      border: 2px solid #475569;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .option-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .option-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 2px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-btn.selected {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
+    .color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    input[type="text"].pixel-input {
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      width: 100%;
+      outline: none;
+    }
+
+    input[type="text"].pixel-input:focus {
+      border-color: #38bdf8;
+    }
+
+    /* Gaya Elemen Mini-Game */
+    .lab-panel {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .info-callout {
+      background: rgba(56, 189, 248, 0.12);
+      border-left: 4px solid #38bdf8;
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      color: #e0f2fe;
+    }
+
+    .warn-callout {
+      background: rgba(245, 158, 11, 0.14);
+      border-left: 4px solid #f59e0b;
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      color: #fef3c7;
+    }
+
+    .success-callout {
+      background: rgba(16, 185, 129, 0.15);
+      border-left: 4px solid #10b981;
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      color: #d1fae5;
+    }
+
+    .slider-control {
+      width: 100%;
+      accent-color: #10b981;
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 2px solid #334155;
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .formula-card {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .formula-card.active-formula {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Toast Notifikasi */
+    #toast-container {
+      position: absolute;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid #10b981;
+      color: #ecfdf5;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <!-- Kanvas Utama Dunia Pixel Art -->
+  <canvas id="worldCanvas"></canvas>
+
+  <!-- Kontainer Notifikasi Singkat -->
+  <div id="toast-container"></div>
+
+  <!-- HUD Atas -->
+  <div id="hud-top">
+    <div class="hud-card mission-box">
+      <div class="mission-tag">
+        <span>🧭 MISI AKTIF</span>
+        <span id="zone-indicator" style="color:#38bdf8;">• Zona 1: Gudang Bahan & Alat</span>
+      </div>
+      <div class="mission-text" id="mission-desc">
+        Jelajahi Gudang Bahan & Peralatan. Periksa dan kumpulkan bahan baku serta peralatan utama produksi biodiesel!
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <div id="k3-status-badge" class="badge-k3 unsafe" title="Status Kelengkapan Alat Pelindung Diri (APD)">
+        ⚠️ APD K3: Belum Lengkap (0/4)
+      </div>
+      <button class="btn-pixel" onclick="openGuidebook('alat')" title="Buka Buku Saku & Ensiklopedia Biodiesel">
+        📘 Buku Panduan
+      </button>
+      <button class="btn-pixel" onclick="openCharacterModal()" title="Ubah Penampilan Karakter Peneliti">
+        🧑‍🔬 Karakter
+      </button>
+      <button class="btn-pixel" id="btn-sound" onclick="toggleSound()">
+        🔊 Suara: Aktif
+      </button>
+    </div>
+  </div>
+
+  <!-- Prompt Interaksi Mengambang -->
+  <div id="interact-prompt" onclick="triggerInteraction()">
+    <span>🔍</span>
+    <span id="interact-label">Tekan [SPASI] / Ketuk untuk Berinteraksi</span>
+  </div>
+
+  <!-- HUD Bawah -->
+  <div id="hud-bottom">
+    <div id="inventory-bar">
+      <div class="inv-title">🎒 Tas Peneliti & Sampel (<span id="inv-count">0</span> item)</div>
+      <div class="inv-slots" id="inv-slots">
+        <span style="font-size:11px; color:#64748b;">Belum ada barang yang dikumpulkan...</span>
+      </div>
+    </div>
+
+    <div id="touch-controls">
+      <div class="dpad">
+        <div></div>
+        <button class="dpad-btn" data-dir="up">▲</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="left">◀</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="right">▶</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="down">▼</button>
+        <div></div>
+      </div>
+      <button class="action-touch-btn" onclick="triggerInteraction()">
+        <span style="font-size:18px;">⚡</span>
+        <span>AKSI</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Kotak Dialog Narasi / NPC -->
+  <div id="dialogue-box">
+    <div class="dialogue-header">
+      <div class="dialogue-speaker" id="dialogue-speaker">👩‍🔬 Dr. Sari (Kepala Peneliti)</div>
+      <button class="btn-pixel" style="padding:4px 10px; font-size:11px;" onclick="closeDialogue()">Tutup [ESC]</button>
+    </div>
+    <div class="dialogue-body" id="dialogue-body"></div>
+    <div class="dialogue-footer" id="dialogue-footer">
+      <button class="btn-pixel btn-green" onclick="closeDialogue()">Mengerti & Lanjutkan</button>
+    </div>
+  </div>
+
+  <!-- Modal Layar Awal & Kustomisasi Karakter -->
+  <div class="modal-overlay active" id="char-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title pixel-font" style="font-size:13px; color:#34d399;">
+          🌱 PETUALANGAN BIODIESEL: ENERGI HIJAU NUSANTARA
+        </div>
+      </div>
+      <div class="modal-content">
+        <div class="info-callout">
+          <strong>Selamat datang, Calon Peneliti Energi Terbarukan!</strong><br>
+          Rancang karakter penelitimu terlebih dahulu sebelum memulai eksplorasi fasilitas produksi biodiesel, pengujian mutu laboratorium, hingga penerapan energi hijau di masyarakat.
+        </div>
+
+        <div class="char-creator-grid">
+          <div class="preview-box">
+            <canvas id="charPreviewCanvas" width="140" height="160" style="image-rendering:pixelated; border-radius:10px; background:#0f172a; border:2px solid #334155;"></canvas>
+            <div style="font-weight:800; font-size:15px; color:#38bdf8;" id="preview-name-label">Peneliti Nusantara</div>
+            <div style="font-size:11px; color:#94a3b8; text-align:center;">
+              Gunakan tombol <strong>W A S D</strong> / <strong>Panah</strong> untuk berjalan dan <strong>SPASI</strong> / <strong>E</strong> untuk berinteraksi.
+            </div>
+          </div>
+
+          <div>
+            <div class="option-group">
+              <label class="option-label">Nama Peneliti</label>
+              <input type="text" id="input-player-name" class="pixel-input" maxlength="20" value="Raka Pratama" oninput="updateCharPreview()" placeholder="Masukkan nama peneliti..." />
+            </div>
+
+            <div class="option-group">
+              <label class="option-label">Warna Kulit</label>
+              <div class="swatch-row" id="skin-options"></div>
+            </div>
+
+            <div class="option-group">
+              <label class="option-label">Gaya Rambut</label>
+              <div class="swatch-row" id="hair-style-options"></div>
+            </div>
+
+            <div class="option-group">
+              <label class="option-label">Warna Rambut</label>
+              <div class="swatch-row" id="hair-color-options"></div>
+            </div>
+
+            <div class="option-group">
+              <label class="option-label">Pakaian Lapangan</label>
+              <div class="swatch-row" id="outfit-options"></div>
+            </div>
+
+            <div class="option-group">
+              <label class="option-label">Aksesori Kepala / Wajah</label>
+              <div class="swatch-row" id="acc-options"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+          <button class="btn-pixel btn-green" style="font-size:14px; padding:11px 22px;" onclick="startGameFromCreator()">
+            🚀 Mulai Petualangan Riset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Aktivitas Interaktif / Stasiun Lab -->
+  <div class="modal-overlay" id="station-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="station-modal-title">🔬 Stasiun Interaktif</div>
+        <button class="btn-pixel" onclick="closeStationModal()">✖ Tutup</button>
+      </div>
+      <div class="modal-content" id="station-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Buku Panduan & Jurnal Peneliti -->
+  <div class="modal-overlay" id="guide-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📘 Buku Saku Peneliti Biodiesel & Logbook</div>
+        <button class="btn-pixel" onclick="closeGuidebook()">✖ Tutup</button>
+      </div>
+      <div class="modal-content">
+        <div class="tab-bar" id="guide-tabs">
+          <button class="tab-btn active" onclick="renderGuideTab('alat')">1. Alat & Bahan</button>
+          <button class="tab-btn" onclick="renderGuideTab('k3')">2. Keselamatan (K3)</button>
+          <button class="tab-btn" onclick="renderGuideTab('proses')">3. Transesterifikasi</button>
+          <button class="tab-btn" onclick="renderGuideTab('formulasi')">4. Formulasi 80% vs 20%</button>
+          <button class="tab-btn" onclick="renderGuideTab('uji')">5. Uji Kualitas Lab</button>
+          <button class="tab-btn" onclick="renderGuideTab('aplikasi')">6. Aplikasi Energi</button>
+        </div>
+        <div id="guide-content-area"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * PETUALANGAN BIODIESEL: ENERGI HIJAU NUSANTARA
+ * Mesin Game RPG Edukasi 2D Pixel Art (100% Bahasa Indonesia)
+ * ============================================================================
+ */
+
+// ==================== 1. SISTEM AUDIO SINTESIS (WEB AUDIO API) ====================
+const AudioEngine = {
+  ctx: null,
+  enabled: true,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  },
+  playTone(freq, type = 'square', duration = 0.08, vol = 0.06, slideTo = null) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+      }
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    } catch (e) {}
+  },
+  step() {
+    this.playTone(130 + Math.random() * 25, 'triangle', 0.04, 0.025);
+  },
+  pickup() {
+    this.playTone(523.25, 'square', 0.08, 0.06);
+    setTimeout(() => this.playTone(659.25, 'square', 0.08, 0.06), 70);
+    setTimeout(() => this.playTone(783.99, 'square', 0.14, 0.07), 140);
+  },
+  bubble() {
+    this.playTone(280 + Math.random() * 140, 'sine', 0.09, 0.04, 480);
+  },
+  warn() {
+    this.playTone(220, 'sawtooth', 0.14, 0.07);
+    setTimeout(() => this.playTone(180, 'sawtooth', 0.18, 0.07), 140);
+  },
+  success() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, i) => {
+      setTimeout(() => this.playTone(n, 'triangle', 0.16, 0.08), i * 95);
+    });
+  }
+};
+
+function toggleSound() {
+  AudioEngine.enabled = !AudioEngine.enabled;
+  const btn = document.getElementById('btn-sound');
+  btn.textContent = AudioEngine.enabled ? '🔊 Suara: Aktif' : '🔇 Suara: Mati';
+  if (AudioEngine.enabled) AudioEngine.pickup();
+}
+
+// ==================== 2. STATUS & PROGRESI PERMAINAN ====================
+const GameState = {
+  started: false,
+  currentZone: 'gudang',
+  player: {
+    name: 'Raka Pratama',
+    x: 4 * 48 + 24,
+    y: 5 * 48 + 24,
+    dir: 'down',
+    frame: 0,
+    moving: false,
+    speed: 175,
+    skin: '#f1c27d',
+    hairStyle: 'pendek',
+    hairColor: '#1e293b',
+    outfit: 'biru',
+    accessory: 'none'
+  },
+  inventory: [],
+  collectedMaterials: {
+    minyak: false,
+    metanol: false,
+    koh: false,
+    beaker_erlenmeyer: false,
+    stirrer_hotplate: false,
+    corong_pisah: false
+  },
+  k3: {
+    jas_lab: false,
+    sarung_tangan: false,
+    kacamata: false,
+    masker: false,
+    msds_checked: false,
+    apar_checked: false
+  },
+  production: {
+    metoksidaReady: false,
+    transesterifikasiDone: false,
+    formulation80Done: false,
+    formulation20Done: false,
+    selectedBlend: 'B20',
+    decantingDone: false
+  },
+  labTests: {
+    viskositasDone: false,
+    phClarityDone: false,
+    flashPointDone: false
+  },
+  applications: {
+    gensetPowered: false,
+    traktorPowered: false,
+    busPowered: false
+  },
+  particles: []
+};
+
+function isK3Complete() {
+  const k = GameState.k3;
+  return k.jas_lab && k.sarung_tangan && k.kacamata && k.masker;
+}
+
+function isMaterialsComplete() {
+  const m = GameState.collectedMaterials;
+  return m.minyak && m.metanol && m.koh && m.beaker_erlenmeyer && m.stirrer_hotplate && m.corong_pisah;
+}
+
+function isProductionComplete() {
+  const p = GameState.production;
+  return p.metoksidaReady && p.transesterifikasiDone && p.formulation80Done && p.formulation20Done && p.decantingDone;
+}
+
+function isLabComplete() {
+  const l = GameState.labTests;
+  return l.viskositasDone && l.phClarityDone && l.flashPointDone;
+}
+
+function addInventoryItem(id, name, icon, desc) {
+  if (!GameState.inventory.find(i => i.id === id)) {
+    GameState.inventory.push({ id, name, icon, desc });
+    renderInventory();
+    AudioEngine.pickup();
+    showToast(`Item diperoleh: ${icon} ${name}`);
+  }
+}
+
+function renderInventory() {
+  const slots = document.getElementById('inv-slots');
+  const count = document.getElementById('inv-count');
+  count.textContent = GameState.inventory.length;
+  if (GameState.inventory.length === 0) {
+    slots.innerHTML = `<span style="font-size:11px; color:#64748b;">Belum ada barang yang dikumpulkan...</span>`;
+    return;
+  }
+  slots.innerHTML = GameState.inventory.map(item => `
+    <div class="inv-item" onclick="showDialogue('${item.icon} ${item.name}', '${item.desc.replace(/'/g, "\\'")}')">
+      <span>${item.icon}</span>
+      <span>${item.name}</span>
+    </div>
+  `).join('');
+}
+
+function updateHUD() {
+  const k3Count = [GameState.k3.jas_lab, GameState.k3.sarung_tangan, GameState.k3.kacamata, GameState.k3.masker].filter(Boolean).length;
+  const badge = document.getElementById('k3-status-badge');
+  if (k3Count === 4) {
+    badge.className = 'badge-k3 safe';
+    badge.innerHTML = '🛡️ APD K3: Lengkap (4/4)';
+  } else {
+    badge.className = 'badge-k3 unsafe';
+    badge.innerHTML = `⚠️ APD K3: Belum Lengkap (${k3Count}/4)`;
+  }
+
+  const zoneNames = {
+    gudang: 'Zona 1: Gudang Bahan & Peralatan',
+    k3: 'Zona 2: Ruang Keselamatan (K3)',
+    produksi: 'Zona 3: Fasilitas Produksi Biodiesel',
+    lab_aplikasi: 'Zona 4: Lab Uji Mutu & Aplikasi Energi'
+  };
+  document.getElementById('zone-indicator').textContent = `• ${zoneNames[GameState.currentZone]}`;
+
+  // Pembaruan Misi Dinamis
+  const missionEl = document.getElementById('mission-desc');
+  if (!isMaterialsComplete()) {
+    const rem = Object.values(GameState.collectedMaterials).filter(v => !v).length;
+    missionEl.textContent = `Tahap 1: Kumpulkan seluruh 6 alat & bahan baku di Gudang (Tersisa ${rem} rak/meja untuk diperiksa).`;
+  } else if (!isK3Complete() || !GameState.k3.msds_checked) {
+    missionEl.textContent = `Tahap 2: Masuk ke Ruang K3 (pintu kanan). Lengkapi seluruh APD (4/4) dan pelajari protokol bahaya MSDS bahan kimia.`;
+  } else if (!isProductionComplete()) {
+    missionEl.textContent = `Tahap 3: Lakukan produksi biodiesel di Ruang Reaktor: siapkan Metoksida, jalankan Transesterifikasi, uji Formulasi 80% & 20%, lalu pisahkan Gliserol.`;
+  } else if (!isLabComplete()) {
+    missionEl.textContent = `Tahap 4: Uji mutu biodiesel di Laboratorium SNI: periksa Viskositas, pH & Kejernihan, serta Titik Nyala (Flash Point).`;
+  } else if (!(GameState.applications.gensetPowered && GameState.applications.traktorPowered && GameState.applications.busPowered)) {
+    missionEl.textContent = `Tahap 5: Terapkan biodiesel bersertifikat SNI pada Genset Desa, Traktor Pertanian, dan Bus Transportasi Hijau!`;
+  } else {
+    missionEl.textContent = `🎉 MISI SELESAI! Anda telah menguasai seluruh rantai produksi, K3, pengujian mutu, dan aplikasi Biodiesel Nusantara!`;
+  }
+}
+
+function showToast(msg) {
+  const container = document.getElementById('toast-container');
+  const div = document.createElement('div');
+  div.className = 'toast-msg';
+  div.textContent = msg;
+  container.appendChild(div);
+  setTimeout(() => {
+    div.style.opacity = '0';
+    div.style.transition = 'opacity 0.3s ease';
+    setTimeout(() => div.remove(), 320);
+  }, 2600);
+}
+
+// ==================== 3. KUSTOMISASI KARAKTER PIXEL ART ====================
+const CharOptions = {
+  skins: [
+    { name: 'Sawo Matang', color: '#c68642' },
+    { name: 'Kuning Langsat', color: '#f1c27d' },
+    { name: 'Cokelat Gelap', color: '#8d5524' },
+    { name: 'Cerah', color: '#ffdbac' }
+  ],
+  hairStyles: [
+    { id: 'pendek', name: 'Pendek Rapi' },
+    { id: 'panjang', name: 'Panjang Terurai' },
+    { id: 'kuncir', name: 'Kuncir Kuda' },
+    { id: 'hijab', name: 'Kerudung / Hijab' }
+  ],
+  hairColors: [
+    { name: 'Hitam', color: '#1e293b' },
+    { name: 'Cokelat Tua', color: '#451a03' },
+    { name: 'Pirang Gelap', color: '#92400e' },
+    { name: 'Biru Tua', color: '#1e3a8a' }
+  ],
+  outfits: [
+    { id: 'biru', name: 'Seragam Teknisi Biru', color: '#2563eb' },
+    { id: 'hijau', name: 'Seragam Energi Hijau', color: '#059669' },
+    { id: 'oranye', name: 'Seragam Lapangan Oranye', color: '#ea580c' },
+    { id: 'ungu', name: 'Seragam Peneliti Ungu', color: '#7c3aed' }
+  ],
+  accessories: [
+    { id: 'none', name: 'Tanpa Aksesori' },
+    { id: 'glasses', name: 'Kacamata Baca' },
+    { id: 'cap', name: 'Topi Peneliti' }
+  ]
+};
+
+function initCharacterCreatorUI() {
+  const skinContainer = document.getElementById('skin-options');
+  skinContainer.innerHTML = CharOptions.skins.map(s => `
+    <button class="swatch-btn ${GameState.player.skin === s.color ? 'selected' : ''}" onclick="setCharProp('skin', '${s.color}', this)">
+      <span class="color-dot" style="background:${s.color}"></span>${s.name}
+    </button>
+  `).join('');
+
+  const hsContainer = document.getElementById('hair-style-options');
+  hsContainer.innerHTML = CharOptions.hairStyles.map(h => `
+    <button class="swatch-btn ${GameState.player.hairStyle === h.id ? 'selected' : ''}" onclick="setCharProp('hairStyle', '${h.id}', this)">
+      ${h.name}
+    </button>
+  `).join('');
+
+  const hcContainer = document.getElementById('hair-color-options');
+  hcContainer.innerHTML = CharOptions.hairColors.map(c => `
+    <button class="swatch-btn ${GameState.player.hairColor === c.color ? 'selected' : ''}" onclick="setCharProp('hairColor', '${c.color}', this)">
+      <span class="color-dot" style="background:${c.color}"></span>${c.name}
+    </button>
+  `).join('');
+
+  const outContainer = document.getElementById('outfit-options');
+  outContainer.innerHTML = CharOptions.outfits.map(o => `
+    <button class="swatch-btn ${GameState.player.outfit === o.id ? 'selected' : ''}" onclick="setCharProp('outfit', '${o.id}', this)">
+      <span class="color-dot" style="background:${o.color}"></span>${o.name}
+    </button>
+  `).join('');
+
+  const accContainer = document.getElementById('acc-options');
+  accContainer.innerHTML = CharOptions.accessories.map(a => `
+    <button class="swatch-btn ${GameState.player.accessory === a.id ? 'selected' : ''}" onclick="setCharProp('accessory', '${a.id}', this)">
+      ${a.name}
+    </button>
+  `).join('');
+
+  updateCharPreview();
+}
+
+function setCharProp(prop, val, btnEl) {
+  GameState.player[prop] = val;
+  if (btnEl && btnEl.parentElement) {
+    Array.from(btnEl.parentElement.children).forEach(c => c.classList.remove('selected'));
+    btnEl.classList.add('selected');
+  }
+  updateCharPreview();
+}
+
+function updateCharPreview() {
+  const nameInput = document.getElementById('input-player-name').value.trim();
+  GameState.player.name = nameInput || 'Peneliti Nusantara';
+  document.getElementById('preview-name-label').textContent = GameState.player.name;
+
+  const pCanvas = document.getElementById('charPreviewCanvas');
+  const pCtx = pCanvas.getContext('2d');
+  pCtx.imageSmoothingEnabled = false;
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+  // Lantai podium
+  pCtx.fillStyle = '#1e293b';
+  pCtx.beginPath();
+  pCtx.ellipse(70, 134, 42, 14, 0, 0, Math.PI * 2);
+  pCtx.fill();
+
+  drawCharacterSprite(pCtx, 70, 128, 3.2, GameState.player, 0, true);
+}
+
+function openCharacterModal() {
+  initCharacterCreatorUI();
+  document.getElementById('char-modal').classList.add('active');
+}
+
+function startGameFromCreator() {
+  AudioEngine.init();
+  AudioEngine.pickup();
+  updateCharPreview();
+  document.getElementById('char-modal').classList.remove('active');
+  if (!GameState.started) {
+    GameState.started = true;
+    showDialogue(
+      '👩‍🔬 Dr. Sari (Kepala Peneliti Bioenergi)',
+      `Halo <strong>${GameState.player.name}</strong>! Selamat datang di Pusat Riset & Produksi Biodiesel Nusantara.<br><br>
+      Tugas pertamamu adalah mengeksplorasi <strong>Gudang Bahan & Peralatan</strong> ini. Dekati setiap rak dan meja peralatan, lalu tekan <strong>[SPASI]</strong> atau tombol <strong>AKSI</strong> untuk mempelajari fungsi dan mengumpulkan seluruh 6 komponen utama produksi biodiesel.`
+    );
+  }
+}
+
+/**
+ * Menggambar Sprite Karakter Pixel Art Beranimasi (Berlaku untuk Pemain & NPC)
+ */
+function drawCharacterSprite(ctx, cx, bottomY, scale, cfg, walkCycle = 0, showK3Gear = true) {
+  const s = scale;
+  const bob = Math.abs(Math.sin(walkCycle)) * 2 * s;
+  const legOffset = Math.sin(walkCycle) * 3 * s;
+
+  // Bayangan bawah
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(cx - 7 * s, bottomY - 2 * s, 14 * s, 3 * s);
+
+  // Kaki & Sepatu Safety
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(cx - 5 * s, bottomY - 8 * s + (legOffset > 0 ? -legOffset * 0.4 : 0), 4 * s, 8 * s);
+  ctx.fillRect(cx + 1 * s, bottomY - 8 * s + (legOffset < 0 ? legOffset * 0.4 : 0), 4 * s, 8 * s);
+
+  // Warna Seragam Dasar
+  const outfitMap = {
+    biru: '#2563eb',
+    hijau: '#059669',
+    oranye: '#ea580c',
+    ungu: '#7c3aed',
+    npc_white: '#f8fafc',
+    npc_yellow: '#eab308'
+  };
+  const bodyColor = outfitMap[cfg.outfit] || '#2563eb';
+
+  // Badan
+  ctx.fillStyle = bodyColor;
+  ctx.fillRect(cx - 7 * s, bottomY - 20 * s - bob, 14 * s, 12 * s);
+
+  // Jas Laboratorium K3 (jika sudah dipakai pemain)
+  const hasLabCoat = showK3Gear && GameState.k3.jas_lab && cfg === GameState.player;
+  if (hasLabCoat) {
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(cx - 7.5 * s, bottomY - 20 * s - bob, 15 * s, 13 * s);
+    // Garis belahan jas lab
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(cx - 0.5 * s, bottomY - 20 * s - bob, 1 * s, 13 * s);
+    // Saku jas
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(cx + 2.5 * s, bottomY - 14 * s - bob, 3 * s, 2 * s);
+  }
+
+  // Lengan & Sarung Tangan Nitril
+  const armColor = hasLabCoat ? '#f1f5f9' : bodyColor;
+  const handColor = (showK3Gear && GameState.k3.sarung_tangan && cfg === GameState.player) ? '#06b6d4' : cfg.skin;
+  ctx.fillStyle = armColor;
+  ctx.fillRect(cx - 10 * s, bottomY - 19 * s - bob - legOffset * 0.3, 3 * s, 9 * s);
+  ctx.fillRect(cx + 7 * s, bottomY - 19 * s - bob + legOffset * 0.3, 3 * s, 9 * s);
+  ctx.fillStyle = handColor;
+  ctx.fillRect(cx - 10 * s, bottomY - 11 * s - bob - legOffset * 0.3, 3 * s, 3 * s);
+  ctx.fillRect(cx + 7 * s, bottomY - 11 * s - bob + legOffset * 0.3, 3 * s, 3 * s);
+
+  // Kepala
+  ctx.fillStyle = cfg.skin;
+  ctx.fillRect(cx - 6 * s, bottomY - 31 * s - bob, 12 * s, 11 * s);
+
+  // Gaya Rambut / Hijab
+  ctx.fillStyle = cfg.hairColor;
+  if (cfg.hairStyle === 'hijab') {
+    ctx.fillRect(cx - 7 * s, bottomY - 33 * s - bob, 14 * s, 14 * s);
+    ctx.fillStyle = cfg.skin;
+    ctx.fillRect(cx - 4.5 * s, bottomY - 29 * s - bob, 9 * s, 8.5 * s);
+  } else {
+    // Bagian atas rambut
+    ctx.fillRect(cx - 6.5 * s, bottomY - 33 * s - bob, 13 * s, 4 * s);
+    ctx.fillRect(cx - 6.5 * s, bottomY - 30 * s - bob, 2 * s, 4 * s);
+    ctx.fillRect(cx + 4.5 * s, bottomY - 30 * s - bob, 2 * s, 4 * s);
+    if (cfg.hairStyle === 'panjang') {
+      ctx.fillRect(cx - 7 * s, bottomY - 28 * s - bob, 2.5 * s, 9 * s);
+      ctx.fillRect(cx + 4.5 * s, bottomY - 28 * s - bob, 2.5 * s, 9 * s);
+    } else if (cfg.hairStyle === 'kuncir') {
+      ctx.fillRect(cx + 5 * s, bottomY - 32 * s - bob, 4 * s, 7 * s);
+    }
+  }
+
+  // Mata
+  ctx.fillStyle = '#0f172a';
+  if (cfg.dir !== 'up') {
+    const eyeShift = cfg.dir === 'left' ? -1.5 * s : (cfg.dir === 'right' ? 1.5 * s : 0);
+    ctx.fillRect(cx - 3.5 * s + eyeShift, bottomY - 26 * s - bob, 2 * s, 2 * s);
+    ctx.fillRect(cx + 1.5 * s + eyeShift, bottomY - 26 * s - bob, 2 * s, 2 * s);
+  }
+
+  // Kacamata Pelindung K3 (Goggles) atau Aksesori
+  if (showK3Gear && GameState.k3.kacamata && cfg === GameState.player && cfg.dir !== 'up') {
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.fillRect(cx - 5 * s, bottomY - 27 * s - bob, 10 * s, 3.5 * s);
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx - 5 * s, bottomY - 27 * s - bob, 10 * s, 3.5 * s);
+  } else if (cfg.accessory === 'glasses' && cfg.dir !== 'up') {
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx - 4.5 * s, bottomY - 27 * s - bob, 3.5 * s, 3 * s);
+    ctx.strokeRect(cx + 1 * s, bottomY - 27 * s - bob, 3.5 * s, 3 * s);
+  }
+
+  // Masker Respirator K3
+  if (showK3Gear && GameState.k3.masker && cfg === GameState.player && cfg.dir !== 'up') {
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(cx - 4 * s, bottomY - 23.5 * s - bob, 8 * s, 3.5 * s);
+    ctx.fillStyle = '#0ea5e9';
+    ctx.fillRect(cx - 1.5 * s, bottomY - 23 * s - bob, 3 * s, 2.5 * s);
+  }
+
+  // Topi Peneliti
+  if (cfg.accessory === 'cap') {
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(cx - 6.5 * s, bottomY - 34.5 * s - bob, 13 * s, 3 * s);
+    ctx.fillRect(cx - 4 * s, bottomY - 32.5 * s - bob, 10 * s, 1.5 * s);
+  }
+}
+
+// ==================== 4. DEFINISI DUNIA, PETA TILE & OBJEK INTERAKTIF ====================
+const TILE = 48;
+const MAP_COLS = 18;
+const MAP_ROWS = 12;
+
+/**
+ * Kode Tile:
+ * 0 = Lantai Lab / Gudang
+ * 1 = Dinding Kokoh
+ * 2 = Lantai Peringatan K3 (Garis Kuning-Hitam)
+ * 3 = Lantai Halaman Outdoor (Rumput / Paving)
+ * 4 = Jalan Aspal Uji Kendaraan
+ */
+const Zones = {
+  gudang: {
+    name: 'Gudang Bahan & Peralatan',
+    bgAccent: '#1e293b',
+    map: [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ],
+    objects: [
+      {
+        id: 'npc_sari',
+        x: 3, y: 2, w: 1, h: 1, solid: true,
+        type: 'npc', label: 'Dr. Sari (Kepala Peneliti)',
+        npcCfg: { skin: '#f1c27d', hairStyle: 'hijab', hairColor: '#0284c7', outfit: 'npc_white', accessory: 'glasses', dir: 'down' },
+        action: () => {
+          showDialogue(
+            '👩‍🔬 Dr. Sari (Kepala Peneliti)',
+            `Selamat datang di <strong>Gudang Bahan & Peralatan</strong>!<br>
+            Untuk membuat biodiesel berkualitas, kita membutuhkan <strong>3 Bahan Baku Utama</strong> (Minyak Nabati/Jelantah, Metanol, Katalis KOH) serta <strong>3 Kelompok Peralatan Gelas & Pemanas</strong>.<br><br>
+            Periksa semua meja dan rak bercahaya di ruangan ini, lalu lanjutkan ke <strong>Ruang K3</strong> melalui pintu di sebelah kanan.`
+          );
+        }
+      },
+      {
+        id: 'mat_minyak',
+        x: 2, y: 4, w: 1.4, h: 1, solid: true,
+        type: 'station', icon: '🛢️', color: '#eab308', label: 'Tangki Minyak Nabati / Jelantah',
+        action: () => {
+          GameState.collectedMaterials.minyak = true;
+          addInventoryItem('minyak', 'Minyak Nabati (Trigliserida)', '🛢️', 'Bahan baku utama biodiesel yang mengandung trigliserida (asam lemak). Dapat berasal dari minyak kelapa sawit (CPO) maupun minyak jelantah yang telah disaring.');
+          updateHUD();
+          showDialogue(
+            '🛢️ Bahan Baku 1: Minyak Nabati / Jelantah (Trigliserida)',
+            `<strong>Fungsi Utama:</strong> Sumber rantai hidrokarbon asam lemak (trigliserida) yang akan diubah menjadi <em>Fatty Acid Methyl Ester (FAME)</em> atau Biodiesel.<br><br>
+            <strong>Catatan Teknis:</strong> Minyak harus bebas dari air dan memiliki kadar Asam Lemak Bebas (FFA) rendah (< 2%) agar tidak membentuk sabun (saponifikasi) saat bereaksi dengan katalis basa.`
+          );
+        }
+      },
+      {
+        id: 'mat_metanol',
+        x: 2, y: 7, w: 1.4, h: 1, solid: true,
+        type: 'station', icon: '🧪', color: '#38bdf8', label: 'Jerigen Metanol (CH₃OH)',
+        action: () => {
+          GameState.collectedMaterials.metanol = true;
+          addInventoryItem('metanol', 'Metanol Teknis (CH₃OH)', '🧪', 'Alkohol rantai pendek sebagai reaktan pemutus ikatan gliserol pada trigliserida untuk membentuk metil ester (biodiesel).');
+          updateHUD();
+          showDialogue(
+            '🧪 Bahan Baku 2: Metanol (CH₃OH)',
+            `<strong>Fungsi Utama:</strong> Pereaksi alkohol yang menggantikan gugus gliserol pada molekul trigliserida dalam reaksi transesterifikasi.<br><br>
+            <strong>Rasio Molar:</strong> Umumnya digunakan perbandingan molar <strong>6:1 (Metanol : Minyak)</strong> atau sekitar 20% volume minyak agar reaksi bergeser ke arah pembentukan produk biodiesel.`
+          );
+        }
+      },
+      {
+        id: 'mat_koh',
+        x: 5, y: 8, w: 1.4, h: 1, solid: true,
+        type: 'station', icon: '⚗️', color: '#f43f5e', label: 'Toples Katalis KOH',
+        action: () => {
+          GameState.collectedMaterials.koh = true;
+          addInventoryItem('koh', 'Katalis KOH (Kalium Hidroksida)', '⚗️', 'Katalis basa kuat (1% massa minyak) yang mempercepat pemutusan ikatan ester pada suhu rendah (55–60°C).');
+          updateHUD();
+          showDialogue(
+            '⚗️ Bahan Baku 3: Katalis Kalium Hidroksida (KOH)',
+            `<strong>Fungsi Utama:</strong> Katalis basa homogen yang mempercepat reaksi transesterifikasi antara minyak dan metanol tanpa ikut habis terpakai.<br><br>
+            <strong>Dosis Standar:</strong> Sekitar <strong>1% dari berat minyak</strong>. KOH dilarutkan terlebih dahulu ke dalam metanol untuk membentuk larutan <em>Kalium Metoksida</em>.`
+          );
+        }
+      },
+      {
+        id: 'tool_glassware',
+        x: 11, y: 2, w: 1.6, h: 1, solid: true,
+        type: 'station', icon: '🧫', color: '#22d3ee', label: 'Rak Gelas Beaker & Labu Erlenmeyer',
+        action: () => {
+          GameState.collectedMaterials.beaker_erlenmeyer = true;
+          addInventoryItem('beaker', 'Beaker & Labu Erlenmeyer', '🧫', 'Wadah kaca borosilikat tahan panas untuk pencampuran metoksida dan reaksi transesterifikasi.');
+          updateHUD();
+          showDialogue(
+            '🧫 Peralatan 1: Gelas Beaker & Labu Erlenmeyer',
+            `<strong>Gelas Beaker:</strong> Digunakan untuk menakar, memanaskan awal minyak, dan mencampur larutan secara terbuka.<br>
+            <strong>Labu Erlenmeyer:</strong> Memiliki leher menyempit untuk mencegah penguapan berlebih metanol yang mudah menguap (titik didih 64,7°C) selama proses pengadukan berlangsung.`
+          );
+        }
+      },
+      {
+        id: 'tool_stirrer',
+        x: 14, y: 5, w: 1.6, h: 1, solid: true,
+        type: 'station', icon: '🔥', color: '#f97316', label: 'Meja Hotplate Magnetic Stirrer & Termometer',
+        action: () => {
+          GameState.collectedMaterials.stirrer_hotplate = true;
+          addInventoryItem('stirrer', 'Hotplate Stirrer & Termometer', '🔥', 'Alat pemanas terkontrol (55–60°C) dan pengaduk magnetik otomatis agar reaktan tercampur homogen.');
+          updateHUD();
+          showDialogue(
+            '🔥 Peralatan 2: Hotplate Magnetic Stirrer & Termometer',
+            `<strong>Hotplate Magnetic Stirrer:</strong> Memanaskan campuran reaksi secara merata sekaligus memutar batang magnet (<em>stir bar</em>) di dalam labu agar minyak dan metoksida yang tidak saling larut dapat bereaksi optimal.<br><br>
+            <strong>Termometer & Timbangan Digital:</strong> Memastikan suhu terjaga di rentang <strong>55°C – 60°C</strong> dan menimbang massa katalis KOH secara presisi.`
+          );
+        }
+      },
+      {
+        id: 'tool_funnel',
+        x: 11, y: 8, w: 1.6, h: 1, solid: true,
+        type: 'station', icon: '⏳', color: '#a855f7', label: 'Standar Corong Pisah (Separatory Funnel)',
+        action: () => {
+          GameState.collectedMaterials.corong_pisah = true;
+          addInventoryItem('corong', 'Corong Pisah (Separatory Funnel)', '⏳', 'Alat pemisah dua fase cairan berdasarkan perbedaan massa jenis: Biodiesel (atas) dan Gliserol (bawah).');
+          updateHUD();
+          showDialogue(
+            '⏳ Peralatan 3: Corong Pisah (Separatory Funnel)',
+            `<strong>Fungsi Utama:</strong> Memisahkan produk utama <strong>Biodiesel (FAME)</strong> dengan produk samping <strong>Gliserol</strong> setelah reaksi selesai.<br><br>
+            <strong>Prinsip Kerja:</strong> Karena massa jenis gliserol (~1,26 g/cm³) lebih berat daripada biodiesel (~0,88 g/cm³), gliserol akan mengendap di lapisan bawah dan dapat dikeluarkan melalui keran di bagian bawah corong.`
+          );
+        }
+      },
+      {
+        id: 'door_to_k3',
+        x: 17, y: 4.5, w: 1, h: 2, solid: false,
+        type: 'door', label: 'Pintu ke Zona 2: Ruang K3 ➡️',
+        action: () => {
+          changeZone('k3', 1.5 * TILE, 5.5 * TILE);
+        }
+      }
+    ]
+  },
+
+  k3: {
+    name: 'Ruang Keselamatan & Kesehatan Kerja (K3)',
+    bgAccent: '#334155',
+    map: [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1],
+      [1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
+      [1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
+      [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      [1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
+      [1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
+      [1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
+      [1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1],
+      [1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ],
+    objects: [
+      {
+        id: 'door_back_gudang',
+        x: 0, y: 4.5, w: 1, h: 2, solid: false,
+        type: 'door', label: '⬅️ Kembali ke Zona 1: Gudang',
+        action: () => {
+          changeZone('gudang', 16 * TILE, 5.5 * TILE);
+        }
+      },
+      {
+        id: 'npc_budi_k3',
+        x: 4, y: 2.5, w: 1, h: 1, solid: true,
+        type: 'npc', label: 'Pak Budi (Petugas K3 Lab)',
+        npcCfg: { skin: '#c68642', hairStyle: 'pendek', hairColor: '#1e293b', outfit: 'npc_yellow', accessory: 'cap', dir: 'down' },
+        action: () => {
+          showDialogue(
+            '🦺 Pak Budi (Petugas Keselamatan & Kesehatan Kerja)',
+            `Berhenti sejenak, Rekan Peneliti! Sebelum menyentuh bahan kimia di ruang reaktor, keselamatan kerja adalah prioritas nomor satu.<br><br>
+            1. Kenakan seluruh <strong>4 Alat Pelindung Diri (APD)</strong> di Loker APD.<br>
+            2. Baca <strong>Papan MSDS (Lembar Data Keselamatan Bahan)</strong> untuk memahami bahaya Metanol dan KOH.<br>
+            3. Periksa posisi <strong>APAR</strong> dan <strong>Safety Shower</strong> di ruang ini.`
+          );
+        }
+      },
+      {
+        id: 'k3_locker',
+        x: 7, y: 2.5, w: 2, h: 1.2, solid: true,
+        type: 'station', icon: '🥼', color: '#10b981', label: 'Loker Alat Pelindung Diri (APD)',
+        action: () => {
+          openK3LockerModal();
+        }
+      },
+      {
+        id: 'k3_msds',
+        x: 11.5, y: 2.5, w: 2, h: 1.2, solid: true,
+        type: 'station', icon: '☣️', color: '#ef4444', label: 'Papan MSDS & Protokol Penanganan Bahan',
+        action: () => {
+          openMSDSModal();
+        }
+      },
+      {
+        id: 'k3_apar',
+        x: 5, y: 8.2, w: 1.4, h: 1, solid: true,
+        type: 'station', icon: '🧯', color: '#dc2626', label: 'APAR (Pemadam Api Ringan CO₂/Serbuk)',
+        action: () => {
+          GameState.k3.apar_checked = true;
+          AudioEngine.pickup();
+          showDialogue(
+            '🧯 Alat Pemadam Api Ringan (APAR) Kelas B & C',
+            `<strong>Kesiapsiagaan Kebakaran Metanol:</strong><br>
+            Uap metanol sangat mudah terbakar dan nyala apinya hampir tidak terlihat di siang hari! Jangan pernah menyiram kebakaran metanol dengan air dalam jumlah kecil karena dapat menyebarkan api.<br><br>
+            <strong>Prosedur T.A.T.A:</strong><br>
+            • <strong>T</strong>arik pin pengaman APAR.<br>
+            • <strong>A</strong>rahkan corong ke pangkal api.<br>
+            • <strong>T</strong>ekan tuas secara penuh.<br>
+            • <strong>A</strong>yunkan dari sisi ke sisi hingga api padam.`
+          );
+        }
+      },
+      {
+        id: 'k3_shower',
+        x: 11, y: 8.2, w: 1.6, h: 1, solid: true,
+        type: 'station', icon: '🚿', color: '#0ea5e9', label: 'Safety Shower & Pencuci Mata (Eyewash)',
+        action: () => {
+          AudioEngine.pickup();
+          showDialogue(
+            '🚿 Pancuran Keselamatan (Safety Shower) & Eyewash',
+            `<strong>Prosedur Darurat Paparan Bahan Korosif (KOH):</strong><br>
+            Kalium Hidroksida (KOH) bersifat sangat korosif terhadap kulit dan mata.<br><br>
+            • Jika terkena kulit atau mata, segera menuju stasiun <em>Eyewash / Safety Shower</em>.<br>
+            • Bilas dengan air bersih mengalir selama minimal <strong>15–20 menit</strong> sambil membuka kelopak mata.<br>
+            • Lepaskan pakaian yang terkontaminasi bahan kimia dan segera laporkan kepada petugas medis laboratorium.`
+          );
+        }
+      },
+      {
+        id: 'door_to_produksi',
+        x: 17, y: 4.5, w: 1, h: 2, solid: false,
+        type: 'door', label: 'Pintu ke Zona 3: Ruang Produksi ➡️',
+        action: () => {
+          if (!isK3Complete()) {
+            AudioEngine.warn();
+            showDialogue(
+              '⛔ Akses Ditolak — Wajib K3!',
+              `Anda belum melengkapi seluruh <strong>Alat Pelindung Diri (APD)</strong> di Loker APD!<br><br>
+              Silakan kenakan <strong>Jas Laboratorium, Sarung Tangan Nitril, Kacamata Pelindung, dan Masker Respirator</strong> terlebih dahulu demi keselamatan Anda di ruang reaksi kimia.`
+            );
+            return;
+          }
+          if (!GameState.k3.msds_checked) {
+            AudioEngine.warn();
+            showDialogue(
+              '⚠️ Peringatan Protokol Keselamatan',
+              `Sebelum masuk ke fasilitas produksi, silakan periksa terlebih dahulu <strong>Papan MSDS & Protokol Penanganan Bahan</strong> agar Anda memahami risiko bahan mudah terbakar dan korosif.`
+            );
+            return;
+          }
+          changeZone('produksi', 1.5 * TILE, 5.5 * TILE);
+        }
+      }
+    ]
+  },
+
+  produksi: {
+    name: 'Fasilitas Produksi Biodiesel (Transesterifikasi)',
+    bgAccent: '#1e293b',
+    map: [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ],
+    objects: [
+      {
+        id: 'door_back_k3',
+        x: 0, y: 4.5, w: 1, h: 2, solid: false,
+        type: 'door', label: '⬅️ Kembali ke Zona 2: Ruang K3',
+        action: () => {
+          changeZone('k3', 16 * TILE, 5.5 * TILE);
+        }
+      },
+      {
+        id: 'npc_andi_prod',
+        x: 3, y: 2.2, w: 1, h: 1, solid: true,
+        type: 'npc', label: 'Ir. Andi (Insinyur Proses)',
+        npcCfg: { skin: '#8d5524', hairStyle: 'pendek', hairColor: '#1e293b', outfit: 'npc_white', accessory: 'none', dir: 'down' },
+        action: () => {
+          showDialogue(
+            '👨‍🔧 Ir. Andi (Insinyur Proses Kimia)',
+            `Bagus, APD-mu sudah lengkap! Di fasilitas ini kita menjalankan <strong>4 Tahap Produksi Biodiesel</strong> secara berurutan:<br><br>
+            1️⃣ <strong>Meja Metoksida:</strong> Melarutkan katalis KOH ke dalam Metanol.<br>
+            2️⃣ <strong>Reaktor Transesterifikasi:</strong> Mereaksikan minyak dengan larutan metoksida pada suhu 55–60°C.<br>
+            3️⃣ <strong>Meja Formulasi 80% & 20%:</strong> Menyiapkan dan membandingkan formulasi B80 (80% Biodiesel) vs B20 (20% Biodiesel).<br>
+            4️⃣ <strong>Stasiun Corong Pisah:</strong> Memisahkan lapisan gliserol dan mencuci biodiesel murni.`
+          );
+        }
+      },
+      {
+        id: 'prod_metoksida',
+        x: 3.5, y: 7.8, w: 1.8, h: 1.2, solid: true,
+        type: 'station', icon: '⚖️', color: '#38bdf8', label: '1. Meja Pencampuran Metoksida (Metanol + KOH)',
+        action: () => {
+          if (!isMaterialsComplete()) {
+            AudioEngine.warn();
+            showDialogue('⚠️ Bahan Belum Lengkap', 'Pastikan Anda telah mengumpulkan semua bahan dan peralatan di Gudang (Zona 1) terlebih dahulu!');
+            return;
+          }
+          openMethoxideMiniGame();
+        }
+      },
+      {
+        id: 'prod_reaktor',
+        x: 7.5, y: 3, w: 2, h: 1.4, solid: true,
+        type: 'station', icon: '🌡️', color: '#f59e0b', label: '2. Reaktor Transesterifikasi (Hotplate & Stirrer)',
+        action: () => {
+          if (!GameState.production.metoksidaReady) {
+            AudioEngine.warn();
+            showDialogue('⚠️ Urutan Proses', 'Silakan buat larutan <strong>Kalium Metoksida</strong> terlebih dahulu di Stasiun 1 (Meja Pencampuran Metoksida).');
+            return;
+          }
+          openTransesterificationMiniGame();
+        }
+      },
+      {
+        id: 'prod_formulasi',
+        x: 9.5, y: 7.8, w: 2, h: 1.2, solid: true,
+        type: 'station', icon: '📊', color: '#10b981', label: '3. Meja Formulasi 80% & 20% (B80 vs B20)',
+        action: () => {
+          if (!GameState.production.transesterifikasiDone) {
+            AudioEngine.warn();
+            showDialogue('⚠️ Urutan Proses', 'Selesaikan reaksi <strong>Transesterifikasi</strong> di Reaktor Utama (Stasiun 2) terlebih dahulu!');
+            return;
+          }
+          openFormulationMiniGame();
+        }
+      },
+      {
+        id: 'prod_decanting',
+        x: 13.5, y: 3.2, w: 1.8, h: 1.4, solid: true,
+        type: 'station', icon: '⏳', color: '#a855f7', label: '4. Stasiun Corong Pisah & Pencucian Biodiesel',
+        action: () => {
+          if (!GameState.production.formulation80Done || !GameState.production.formulation20Done) {
+            AudioEngine.warn();
+            showDialogue('⚠️ Urutan Proses', 'Lakukan simulasi perbandingan <strong>Formulasi 80% dan 20%</strong> di Stasiun 3 terlebih dahulu!');
+            return;
+          }
+          openDecantingMiniGame();
+        }
+      },
+      {
+        id: 'door_to_lab',
+        x: 17, y: 4.5, w: 1, h: 2, solid: false,
+        type: 'door', label: 'Pintu ke Zona 4: Lab Uji & Aplikasi ➡️',
+        action: () => {
+          if (!isProductionComplete()) {
+            AudioEngine.warn();
+            showDialogue(
+              '⚠️ Produksi Belum Selesai',
+              `Selesaikan seluruh 4 tahapan produksi di ruangan ini terlebih dahulu (Metoksida, Transesterifikasi, Formulasi 80% & 20%, serta Pemisahan Gliserol) sebelum membawa sampel ke Laboratorium Uji Mutu!`
+            );
+            return;
+          }
+          changeZone('lab_aplikasi', 1.5 * TILE, 5.5 * TILE);
+        }
+      }
+    ]
+  },
+
+  lab_aplikasi: {
+    name: 'Laboratorium Uji Mutu & Zona Aplikasi Energi',
+    bgAccent: '#064e3b',
+    map: [
+      [1,1,1,1,1,1,1,1,1,3,3,3,3,3,3,3,3,3],
+      [1,0,0,0,0,0,0,0,1,3,3,3,3,3,3,3,3,3],
+      [1,0,0,0,0,0,0,0,1,3,3,3,3,3,3,3,3,3],
+      [1,0,0,0,0,0,0,0,1,3,3,3,3,3,3,3,3,3],
+      [0,0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3,3],
+      [0,0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3,3],
+      [1,0,0,0,0,0,0,0,1,3,3,3,3,3,3,3,3,3],
+      [1,0,0,0,0,0,0,0,1,3,3,4,4,4,4,4,4,4],
+      [1,0,0,0,0,0,0,0,1,3,3,4,4,4,4,4,4,4],
+      [1,0,0,0,0,0,0,0,1,3,3,3,3,3,3,3,3,3],
+      [1,0,0,0,0,0,0,0,1,3,3,3,3,3,3,3,3,3],
+      [1,1,1,1,1,1,1,1,1,3,3,3,3,3,3,3,3,3]
+    ],
+    objects: [
+      {
+        id: 'door_back_prod',
+        x: 0, y: 4.5, w: 1, h: 2, solid: false,
+        type: 'door', label: '⬅️ Kembali ke Zona 3: Produksi',
+        action: () => {
+          changeZone('produksi', 16 * TILE, 5.5 * TILE);
+        }
+      },
+      {
+        id: 'lab_viskositas',
+        x: 2.5, y: 2.2, w: 1.8, h: 1.1, solid: true,
+        type: 'station', icon: '📏', color: '#38bdf8', label: 'Uji Lab 1: Viskositas & Densitas (SNI 7182)',
+        action: () => openViscosityTestModal()
+      },
+      {
+        id: 'lab_ph',
+        x: 5.5, y: 2.2, w: 1.8, h: 1.1, solid: true,
+        type: 'station', icon: '🎨', color: '#10b981', label: 'Uji Lab 2: Kadar pH & Kejernihan Optik',
+        action: () => openPhTestModal()
+      },
+      {
+        id: 'lab_flashpoint',
+        x: 3.8, y: 8.2, w: 2, h: 1.1, solid: true,
+        type: 'station', icon: '🔥', color: '#f97316', label: 'Uji Lab 3: Titik Nyala (Flash Point Tester)',
+        action: () => openFlashPointTestModal()
+      },
+      {
+        id: 'app_genset',
+        x: 11.5, y: 2, w: 2.2, h: 1.4, solid: true,
+        type: 'station', icon: '⚡', color: '#eab308', label: 'Aplikasi 1: Genset Pembangkit Listrik Desa',
+        action: () => openApplicationModal('genset')
+      },
+      {
+        id: 'app_traktor',
+        x: 14.8, y: 4.2, w: 2.2, h: 1.4, solid: true,
+        type: 'station', icon: '🚜', color: '#16a34a', label: 'Aplikasi 2: Traktor Pertanian Berkelanjutan',
+        action: () => openApplicationModal('traktor')
+      },
+      {
+        id: 'app_bus',
+        x: 12.5, y: 7.4, w: 2.8, h: 1.4, solid: true,
+        type: 'station', icon: '🚌', color: '#0284c7', label: 'Aplikasi 3: Bus Transportasi Publik Ramah Lingkungan',
+        action: () => openApplicationModal('bus')
+      }
+    ]
+  }
+};
+
+function changeZone(zoneKey, newX, newY) {
+  GameState.currentZone = zoneKey;
+  GameState.player.x = newX;
+  GameState.player.y = newY;
+  GameState.particles = [];
+  AudioEngine.playTone(440, 'triangle', 0.12, 0.05, 660);
+  updateHUD();
+  showToast(`Memasuki ${Zones[zoneKey].name}`);
+}
+
+// ==================== 5. MODAL INTERAKTIF K3 (APD & MSDS) ====================
+function openK3LockerModal() {
+  const k = GameState.k3;
+  const renderContent = () => {
+    document.getElementById('station-modal-title').textContent = '🥼 Loker Alat Pelindung Diri (APD) Standar K3';
+    document.getElementById('station-modal-body').innerHTML = `
+      <div class="warn-callout">
+        <strong>Protokol Keselamatan Laboratorium:</strong><br>
+        Produksi biodiesel melibatkan <strong>Metanol</strong> (beracun jika terhirup/terserap kulit & mudah terbakar) serta <strong>KOH</strong> (basa kuat korosif). Klik setiap perlengkapan di bawah ini untuk mengenakannya.
+      </div>
+      <div class="compare-grid">
+        <div class="lab-panel" style="border-color:${k.jas_lab ? '#10b981' : '#475569'}">
+          <div style="font-size:24px;">🥼</div>
+          <strong>1. Jas Laboratorium Lengan Panjang</strong>
+          <p style="font-size:12px; color:#cbd5e1; margin:6px 0;">Melindungi kulit dan pakaian dari percikan bahan kimia korosif maupun tumpahan minyak panas.</p>
+          <button class="btn-pixel ${k.jas_lab ? 'btn-green' : ''}" onclick="equipK3('jas_lab')">
+            ${k.jas_lab ? '✅ Sudah Dipakai' : 'Kenakan Jas Lab'}
+          </button>
+        </div>
+
+        <div class="lab-panel" style="border-color:${k.sarung_tangan ? '#10b981' : '#475569'}">
+          <div style="font-size:24px;">🧤</div>
+          <strong>2. Sarung Tangan Nitril (Tahan Kimia)</strong>
+          <p style="font-size:12px; color:#cbd5e1; margin:6px 0;">Mencegah iritasi luka bakar akibat KOH dan mencegah penyerapan metanol melalui pori-pori kulit tangan.</p>
+          <button class="btn-pixel ${k.sarung_tangan ? 'btn-green' : ''}" onclick="equipK3('sarung_tangan')">
+            ${k.sarung_tangan ? '✅ Sudah Dipakai' : 'Kenakan Sarung Tangan'}
+          </button>
+        </div>
+
+        <div class="lab-panel" style="border-color:${k.kacamata ? '#10b981' : '#475569'}">
+          <div style="font-size:24px;">🥽</div>
+          <strong>3. Kacamata Pelindung (Safety Goggles)</strong>
+          <p style="font-size:12px; color:#cbd5e1; margin:6px 0;">Melindungi mata secara menyeluruh dari cipratan larutan metoksida saat pengadukan berlangsung.</p>
+          <button class="btn-pixel ${k.kacamata ? 'btn-green' : ''}" onclick="equipK3('kacamata')">
+            ${k.kacamata ? '✅ Sudah Dipakai' : 'Kenakan Goggles'}
+          </button>
+        </div>
+
+        <div class="lab-panel" style="border-color:${k.masker ? '#10b981' : '#475569'}">
+          <div style="font-size:24px;">😷</div>
+          <strong>4. Masker Respirator Uap Organik</strong>
+          <p style="font-size:12px; color:#cbd5e1; margin:6px 0;">Menyaring uap metanol yang mudah menguap agar tidak terhirup ke dalam saluran pernapasan.</p>
+          <button class="btn-pixel ${k.masker ? 'btn-green' : ''}" onclick="equipK3('masker')">
+            ${k.masker ? '✅ Sudah Dipakai' : 'Kenakan Respirator'}
+          </button>
+        </div>
+      </div>
+      ${isK3Complete() ? `<div class="success-callout">🎉 <strong>Seluruh APD K3 telah terpasang!</strong> Karakter Anda kini dilengkapi perlengkapan keselamatan standar laboratorium.</div>` : ''}
+    `;
+  };
+  window.equipK3 = (item) => {
+    GameState.k3[item] = true;
+    AudioEngine.pickup();
+    updateHUD();
+    renderContent();
+  };
+  renderContent();
+  document.getElementById('station-modal').classList.add('active');
+}
+
+function openMSDSModal() {
+  GameState.k3.msds_checked = true;
+  AudioEngine.pickup();
+  updateHUD();
+  document.getElementById('station-modal-title').textContent = '☣️ Lembar Data Keselamatan Bahan (MSDS) & Penanganan';
+  document.getElementById('station-modal-body').innerHTML = `
+    <div class="compare-grid">
+      <div class="lab-panel" style="border-color:#ef4444;">
+        <h4 style="color:#fca5a5; margin-bottom:6px;">🔥 1. Metanol (CH₃OH) — Mudah Terbakar & Beracun</h4>
+        <ul style="padding-left:18px; font-size:13px; color:#e2e8f0; display:flex; flex-direction:column; gap:5px;">
+          <li><strong>Bahaya Fisik:</strong> Cairan dan uap sangat mudah menyala (titik nyala 11°C). Jauhkan dari percikan api, rokok, dan sumber panas terbuka.</li>
+          <li><strong>Bahaya Kesehatan:</strong> Beracun jika tertelan, terhirup, atau terserap kulit (dapat merusak saraf optik).</li>
+          <li><strong>Protokol Penanganan:</strong> Gunakan di ruang berventilasi baik / lemari asam (<em>fume hood</em>) dan tutup rapat wadah segera setelah penuangan.</li>
+        </ul>
+      </div>
+
+      <div class="lab-panel" style="border-color:#f59e0b;">
+        <h4 style="color:#fcd34d; margin-bottom:6px;">⚗️ 2. Kalium Hidroksida (KOH) — Korosif Kuat</h4>
+        <ul style="padding-left:18px; font-size:13px; color:#e2e8f0; display:flex; flex-direction:column; gap:5px;">
+          <li><strong>Bahaya Kimia:</strong> Bersifat sangat korosif (pH ~14) dan higroskopis (menyerap uap air dari udara).</li>
+          <li><strong>Reaksi Eksotermis:</strong> Pelarutan KOH ke dalam metanol menghasilkan panas. Selalu masukkan <strong>KOH sedikit demi sedikit ke dalam metanol</strong> sambil diaduk perlahan—jangan sebaliknya!</li>
+          <li><strong>Protokol Penanganan:</strong> Gunakan sendok spatula kering dan sarung tangan nitril.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="success-callout">
+      ✅ <strong>Pemahaman MSDS Tercatat!</strong> Anda telah mempelajari prosedur penanganan bahan berbahaya dengan benar.
+    </div>
+  `;
+  document.getElementById('station-modal').classList.add('active');
+}
+
+// ==================== 6. MINI-GAME PRODUKSI BIODIESEL ====================
+
+// Mini-game 1: Penimbangan & Pencampuran Kalium Metoksida
+function openMethoxideMiniGame() {
+  let kohGrams = 0;
+  let dissolved = 0;
+
+  const render = () => {
+    document.getElementById('station-modal-title').textContent = '⚖️ Stasiun 1: Penimbangan KOH & Pembuatan Larutan Metoksida';
+    document.getElementById('station-modal-body').innerHTML = `
+      <div class="info-callout">
+        <strong>Tujuan Praktikum:</strong> Menyiapkan larutan <strong>Kalium Metoksida (CH₃OK)</strong> untuk mengolah <strong>1.000 gram (1 Liter) Minyak Nabati</strong>.<br>
+        Dosis katalis KOH yang dibutuhkan adalah <strong>1% massa minyak = 10 gram KOH</strong> yang dilarutkan ke dalam <strong>200 mL Metanol</strong>.
+      </div>
+
+      <div class="compare-grid">
+        <div class="lab-panel">
+          <div style="font-weight:700; color:#38bdf8; margin-bottom:8px;">Langkah A: Timbangan Digital Katalis KOH</div>
+          <div style="background:#020617; border:2px solid #475569; border-radius:10px; padding:12px; text-align:center; font-family:monospace; font-size:22px; color:#34d399; margin-bottom:10px;">
+            ${kohGrams.toFixed(1)} gram KOH
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-pixel" onclick="addKOH(2.5)">+ Tambah 2,5 g KOH</button>
+            <button class="btn-pixel btn-amber" onclick="resetKOH()">Ulangi Nol</button>
+          </div>
+          <div style="font-size:12px; color:#94a3b8; margin-top:8px;">Target tepat: <strong>10,0 gram KOH</strong></div>
+        </div>
+
+        <div class="lab-panel">
+          <div style="font-weight:700; color:#38bdf8; margin-bottom:8px;">Langkah B: Pelarutan Eksotermis dalam 200 mL Metanol</div>
+          <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">
+            Setelah menimbang tepat 10,0 g KOH, aduk perlahan ke dalam Labu Erlenmeyer berisi 200 mL Metanol hingga seluruh serpihan KOH larut jernih.
+          </p>
+          <div style="background:#1e293b; border:1px solid #475569; border-radius:8px; height:18px; overflow:hidden; margin-bottom:10px;">
+            <div style="background:linear-gradient(90deg, #0284c7, #10b981); width:${dissolved}%; height:100%; transition:width 0.2s;"></div>
+          </div>
+          <button class="btn-pixel btn-green" ${kohGrams !== 10 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''} onclick="stirMethoxide()">
+            🌀 Aduk Larutan Metoksida (${dissolved}%)
+          </button>
+        </div>
+      </div>
+      ${GameState.production.metoksidaReady ? `
+        <div class="success-callout">
+          ✅ <strong>Larutan Kalium Metoksida Siap!</strong> Reaksi: <code>CH₃OH + KOH → CH₃OK + H₂O</code>. Lanjutkan ke <strong>Stasiun 2: Reaktor Transesterifikasi</strong>.
+        </div>` : ''}
+    `;
+  };
+
+  window.addKOH = (val) => {
+    if (kohGrams + val > 12.5) {
+      AudioEngine.warn();
+      showToast('Terlalu banyak KOH! Dapat memicu penyabunan (saponifikasi). Tekan Ulangi Nol.');
+      return;
+    }
+    kohGrams += val;
+    AudioEngine.playTone(440, 'square', 0.06, 0.05);
+    render();
+  };
+
+  window.resetKOH = () => {
+    kohGrams = 0;
+    dissolved = 0;
+    render();
+  };
+
+  window.stirMethoxide = () => {
+    if (kohGrams !== 10) return;
+    dissolved = Math.min(100, dissolved + 34);
+    AudioEngine.bubble();
+    if (dissolved >= 100 && !GameState.production.metoksidaReady) {
+      GameState.production.metoksidaReady = true;
+      addInventoryItem('metoksida', 'Larutan Kalium Metoksida', '⚗️', 'Campuran homogen 200 mL Metanol dan 10 g KOH siap direaksikan dengan minyak nabati.');
+      AudioEngine.success();
+      updateHUD();
+    }
+    render();
+  };
+
+  render();
+  document.getElementById('station-modal').classList.add('active');
+}
+
+// Mini-game 2: Reaktor Transesterifikasi (Kontrol Suhu & RPM Pengaduk)
+function openTransesterificationMiniGame() {
+  let temp = 30;
+  let rpm = 200;
+  let progress = GameState.production.transesterifikasiDone ? 100 : 0;
+
+  const render = () => {
+    const tempOptimal = temp >= 55 && temp <= 60;
+    const rpmOptimal = rpm >= 500 && rpm <= 700;
+
+    let statusMsg = '';
+    if (temp < 55) statusMsg = '❄️ Suhu terlalu rendah (< 55°C): Viskositas minyak masih tinggi, laju reaksi lambat.';
+    else if (temp > 60) statusMsg = '⚠️ Awas! Suhu mendekati titik didih Metanol (64,7°C)! Metanol akan menguap!';
+    else if (!rpmOptimal) statusMsg = '🌀 Atur kecepatan pengaduk magnetik pada 500–700 RPM agar emulsi merata.';
+    else statusMsg = '✅ Kondisi Reaksi Optimal (55–60°C & 500–700 RPM)! Klik tombol Jalankan Reaksi.';
+
+    document.getElementById('station-modal-title').textContent = '🌡️ Stasiun 2: Reaktor Transesterifikasi (Minyak + Metoksida)';
+    document.getElementById('station-modal-body').innerHTML = `
+      <div class="info-callout">
+        <strong>Prinsip Kimia Transesterifikasi:</strong><br>
+        <code>1 Trigliserida (Minyak) + 3 Metanol —(Katalis KOH, 55–60°C)→ 3 Metil Ester (Biodiesel) + 1 Gliserol</code><br>
+        Jaga suhu pemanas antara <strong>55°C – 60°C</strong> (di bawah titik didih metanol 64,7°C) dan putaran pengaduk di <strong>500 – 700 RPM</strong>.
+      </div>
+
+      <div class="lab-panel">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div>
+            <label style="font-weight:700; color:${tempOptimal ? '#34d399' : '#fbbf24'};">
+              🌡️ Suhu Hotplate: ${temp}°C (Target: 55–60°C)
+            </label>
+            <input type="range" min="30" max="75" value="${temp}" class="slider-control" oninput="updateReactorParams(this.value, null)" />
+          </div>
+          <div>
+            <label style="font-weight:700; color:${rpmOptimal ? '#34d399' : '#fbbf24'};">
+              🌀 Kecepatan Magnetic Stirrer: ${rpm} RPM (Target: 500–700 RPM)
+            </label>
+            <input type="range" min="100" max="900" step="50" value="${rpm}" class="slider-control" oninput="updateReactorParams(null, this.value)" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px; padding:10px; border-radius:8px; background:#0f172a; border:1px solid ${tempOptimal && rpmOptimal ? '#10b981' : '#f59e0b'}; font-size:13px;">
+          ${statusMsg}
+        </div>
+
+        <div style="margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+            <span>Konversi Trigliserida menjadi Metil Ester (FAME):</span>
+            <strong>${progress}%</strong>
+          </div>
+          <div style="background:#0f172a; border:1px solid #475569; border-radius:8px; height:20px; overflow:hidden;">
+            <div style="background:linear-gradient(90deg, #f59e0b, #eab308, #10b981); width:${progress}%; height:100%; transition:width 0.25s;"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:10px;">
+          <button class="btn-pixel btn-green" onclick="stepReaction()">
+            ⚗️ Jalankan Tahap Reaksi (+25%)
+          </button>
+        </div>
+      </div>
+
+      ${GameState.production.transesterifikasiDone ? `
+        <div class="success-callout">
+          🎉 <strong>Reaksi Transesterifikasi Berhasil!</strong> Ikatan gliserol pada minyak telah terputus dan membentuk <em>Fatty Acid Methyl Ester (Biodiesel B100)</em>. Lanjutkan ke <strong>Stasiun 3: Meja Formulasi 80% & 20%</strong>.
+        </div>` : ''}
+    `;
+  };
+
+  window.updateReactorParams = (newT, newR) => {
+    if (newT !== null) temp = parseInt(newT, 10);
+    if (newR !== null) rpm = parseInt(newR, 10);
+    render();
+  };
+
+  window.stepReaction = () => {
+    if (temp < 55 || temp > 60) {
+      AudioEngine.warn();
+      showToast('Sesuaikan suhu pada rentang optimal 55°C – 60°C terlebih dahulu!');
+      return;
+    }
+    if (rpm < 500 || rpm > 700) {
+      AudioEngine.warn();
+      showToast('Sesuaikan kecepatan pengaduk pada 500 – 700 RPM terlebih dahulu!');
+      return;
+    }
+    progress = Math.min(100, progress + 25);
+    AudioEngine.bubble();
+    if (progress >= 100 && !GameState.production.transesterifikasiDone) {
+      GameState.production.transesterifikasiDone = true;
+      addInventoryItem('b100_crude', 'Biodiesel Mentah (B100 + Gliserol)', '🧪', 'Hasil reaksi transesterifikasi yang masih bercampur dengan produk samping gliserol.');
+      AudioEngine.success();
+      updateHUD();
+    }
+    render();
+  };
+
+  render();
+  document.getElementById('station-modal').classList.add('active');
+}
+
+// Mini-game 3: Formulasi Perbandingan 80% dan 20% (B80 vs B20)
+function openFormulationMiniGame() {
+  let activeTab = 'f20';
+
+  const render = () => {
+    const f20Done = GameState.production.formulation20Done;
+    const f80Done = GameState.production.formulation80Done;
+
+    document.getElementById('station-modal-title').textContent = '📊 Stasiun 3: Formulasi & Perbandingan Biodiesel 20% vs 80%';
+    document.getElementById('station-modal-body').innerHTML = `
+      <div class="info-callout">
+        <strong>Mengapa Formulasi 20% (B20) dan 80% (B80) Penting?</strong><br>
+        Dalam praktik industri dan energi nasional, biodiesel dicampur dengan minyak solar (<em>petrodiesel</em>) dengan persentase tertentu untuk menyeimbangkan <strong>efisiensi mesin, viskositas bahan bakar, dan penurunan emisi karbon</strong>. Siapkan dan pelajari kedua formulasi berikut!
+      </div>
+
+      <div class="compare-grid">
+        <!-- Kartu Formulasi 20% -->
+        <div class="formula-card ${f20Done ? 'active-formula' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:800; color:#38bdf8; font-size:15px;">🔹 Formulasi 20% (B20)</span>
+            <span style="font-size:11px; padding:3px 8px; border-radius:999px; background:#0284c7; color:#fff;">20% Biodiesel + 80% Solar</span>
+          </div>
+          <p style="font-size:13px; color:#cbd5e1;">
+            <strong>Karakteristik Utama:</strong> Campuran 20 bagian biodiesel murni (B100) dengan 80 bagian solar konvensional.
+          </p>
+          <ul style="padding-left:18px; font-size:12px; color:#e2e8f0; display:flex; flex-direction:column; gap:4px;">
+            <li><strong>Kompatibilitas Mesin:</strong> Dapat langsung digunakan pada hampir semua mesin diesel standar <em>tanpa perlu modifikasi</em> komponen selang maupun injektor.</li>
+            <li><strong>Viskositas & Titik Tuang:</strong> Sangat mendekati solar murni sehingga aman di daerah bersuhu sejuk dan tidak menyumbat filter bahan bakar.</li>
+            <li><strong>Dampak Lingkungan:</strong> Menurunkan emisi gas rumah kaca dan partikulat jelaga sekitar 15–20%.</li>
+          </ul>
+          <button class="btn-pixel ${f20Done ? 'btn-green' : ''}" onclick="prepareFormulation('20')">
+            ${f20Done ? '✅ Formulasi 20% (B20) Telah Disiapkan' : '🧪 Racik Sampel Formulasi 20% (B20)'}
+          </button>
+        </div>
+
+        <!-- Kartu Formulasi 80% -->
+        <div class="formula-card ${f80Done ? 'active-formula' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:800; color:#34d399; font-size:15px;">🔸 Formulasi 80% (B80)</span>
+            <span style="font-size:11px; padding:3px 8px; border-radius:999px; background:#059669; color:#fff;">80% Biodiesel + 20% Solar</span>
+          </div>
+          <p style="font-size:13px; color:#cbd5e1;">
+            <strong>Karakteristik Utama:</strong> Formulasi berkonsentrasi bioenergi tinggi (80 bagian biodiesel murni + 20 bagian solar).
+          </p>
+          <ul style="padding-left:18px; font-size:12px; color:#e2e8f0; display:flex; flex-direction:column; gap:4px;">
+            <li><strong>Pengurangan Emisi Maksimal:</strong> Mengurangi emisi karbon dioksida (CO₂), sulfur dioksida (SO₂), dan asap hitam secara drastis hingga >65%.</li>
+            <li><strong>Viskositas & Pelumasan:</strong> Viskositas lebih tinggi dan daya lumas (<em>lubricity</em>) sangat baik untuk pompa injeksi, namun memerlukan selang berbahan elastomer tahan ester (seperti <em>Viton</em>) dan pemanasan awal di suhu dingin.</li>
+            <li><strong>Kemandirian Energi:</strong> Menghemat konsumsi bahan bakar fosil impor secara signifikan pada pembangkit listrik stasioner dan armada khusus.</li>
+          </ul>
+          <button class="btn-pixel ${f80Done ? 'btn-green' : ''}" onclick="prepareFormulation('80')">
+            ${f80Done ? '✅ Formulasi 80% (B80) Telah Disiapkan' : '🧪 Racik Sampel Formulasi 80% (B80)'}
+          </button>
+        </div>
+      </div>
+
+      ${(f20Done && f80Done) ? `
+        <div class="success-callout">
+          ✅ <strong>Kedua Formulasi (20% & 80%) Berhasil Dibandingkan!</strong> Lanjutkan ke <strong>Stasiun 4: Corong Pisah & Pencucian</strong> untuk memurnikan biodiesel dari gliserol.
+        </div>` : ''}
+    `;
+  };
+
+  window.prepareFormulation = (type) => {
+    if (type === '20') {
+      GameState.production.formulation20Done = true;
+      addInventoryItem('sampel_b20', 'Sampel Formulasi B20 (20%)', '🔹', 'Campuran 20% Biodiesel + 80% Solar: kompatibel langsung dengan mesin diesel standar.');
+    } else {
+      GameState.production.formulation80Done = true;
+      addInventoryItem('sampel_b80', 'Sampel Formulasi B80 (80%)', '🔸', 'Campuran 80% Biodiesel + 20% Solar: reduksi emisi karbon tinggi & kemandirian energi terbarukan.');
+    }
+    AudioEngine.pickup();
+    updateHUD();
+    render();
+  };
+
+  render();
+  document.getElementById('station-modal').classList.add('active');
+}
+
+// Mini-game 4: Pemisahan Gliserol di Corong Pisah & Pencucian
+function openDecantingMiniGame() {
+  let glycerolLevel = GameState.production.decantingDone ? 0 : 100;
+  let washed = GameState.production.decantingDone;
+
+  const render = () => {
+    document.getElementById('station-modal-title').textContent = '⏳ Stasiun 4: Corong Pisah (Decanting) & Pencucian Biodiesel';
+    document.getElementById('station-modal-body').innerHTML = `
+      <div class="info-callout">
+        <strong>Pemisahan Dua Fase Berdasarkan Massa Jenis:</strong><br>
+        Setelah didiamkan, cairan terpisah menjadi dua lapisan jelas:<br>
+        • <strong>Lapisan Atas (Kuning Keemasan):</strong> Biodiesel / FAME (massa jenis ~0,88 g/cm³).<br>
+        • <strong>Lapisan Bawah (Cokelat Gelap Kental):</strong> Gliserol (massa jenis ~1,26 g/cm³).<br>
+        Buka keran corong pisah untuk mengeluarkan seluruh lapisan gliserol hingga habis, lalu lakukan pencucian air hangat!
+      </div>
+
+      <div class="compare-grid" style="align-items:center;">
+        <div class="lab-panel" style="display:flex; flex-direction:column; align-items:center;">
+          <div style="width:150px; border:3px solid #94a3b8; border-radius:14px 14px 48px 48px; overflow:hidden; background:#0f172a; margin-bottom:10px;">
+            <!-- Lapisan Biodiesel Atas -->
+            <div style="height:110px; background:${washed ? 'linear-gradient(180deg, #fde047, #eab308)' : 'linear-gradient(180deg, #facc15, #ca8a04)'}; display:flex; align-items:center; justify-content:center; color:#1c1917; font-weight:800; font-size:12px; text-align:center; padding:4px;">
+              BIODIESEL (FAME)<br>${washed ? '✨ Jernih & Murni' : 'Perlu Dicuci'}
+            </div>
+            <!-- Lapisan Gliserol Bawah -->
+            <div style="height:${glycerolLevel * 0.7}px; background:#451a03; transition:height 0.25s; display:flex; align-items:center; justify-content:center; color:#fed7aa; font-weight:700; font-size:11px; overflow:hidden;">
+              ${glycerolLevel > 15 ? `GLISEROL (${glycerolLevel}%)` : ''}
+            </div>
+          </div>
+          <div style="font-size:12px; color:#94a3b8;">Keran Pembuangan Bawah Corong Pisah</div>
+        </div>
+
+        <div class="lab-panel" style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <strong>Langkah 1: Keluarkan Lapisan Gliserol</strong>
+            <p style="font-size:12px; color:#cbd5e1;">Buang seluruh lapisan gliserol di bagian bawah tanpa membuang lapisan biodiesel di atasnya.</p>
+            <button class="btn-pixel btn-amber" style="margin-top:6px;" ${glycerolLevel === 0 ? 'disabled style="opacity:0.5;"' : ''} onclick="drainGlycerol()">
+              🚰 Buka Keran Gliserol (Sisa: ${glycerolLevel}%)
+            </button>
+          </div>
+
+          <hr style="border-color:#334155;">
+
+          <div>
+            <strong>Langkah 2: Pencucian (Washing) & Pengeringan</strong>
+            <p style="font-size:12px; color:#cbd5e1;">Bilas biodiesel dengan air hangat (50°C) untuk melarutkan sisa katalis KOH dan metanol, lalu keringkan pada suhu 105°C hingga bebas air.</p>
+            <button class="btn-pixel btn-green" style="margin-top:6px;" ${(glycerolLevel > 0 || washed) ? 'disabled style="opacity:0.5;"' : ''} onclick="washBiodiesel()">
+              ${washed ? '✅ Biodiesel Murni Siap Uji Lab!' : '💧 Cuci & Keringkan Biodiesel'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      ${GameState.production.decantingDone ? `
+        <div class="success-callout">
+          🎉 <strong>Produksi Selesai!</strong> Gliserol telah dipisahkan (dapat dimanfaatkan untuk industri sabun/kosmetik), dan Anda memperoleh <strong>Biodiesel Murni Bersertifikat Riset</strong>. Bawa sampel ke <strong>Zona 4: Laboratorium Uji Mutu</strong> melalui pintu kanan!
+        </div>` : ''}
+    `;
+  };
+
+  window.drainGlycerol = () => {
+    glycerolLevel = Math.max(0, glycerolLevel - 25);
+    AudioEngine.bubble();
+    if (glycerolLevel === 0) {
+      addInventoryItem('gliserol', 'Produk Samping Gliserol', '🧴', 'Gliserin hasil pemisahan yang bernilai ekonomi untuk bahan baku sabun dan farmasi.');
+    }
+    render();
+  };
+
+  window.washBiodiesel = () => {
+    if (glycerolLevel > 0) return;
+    washed = true;
+    GameState.production.decantingDone = true;
+    addInventoryItem('biodiesel_murni', 'Biodiesel Murni Siap Uji', '✨', 'Biodiesel kuning keemasan jernih yang telah dicuci bersih dari sisa katalis KOH dan dikeringkan.');
+    AudioEngine.success();
+    updateHUD();
+    render();
+  };
+
+  render();
+  document.getElementById('station-modal').classList.add('active');
+}
+
+// ==================== 7. MINI-GAME UJI LABORATORIUM & APLIKASI ENERGI ====================
+function openViscosityTestModal() {
+  let measured = GameState.labTests.viskositasDone;
+  const render = () => {
+    document.getElementById('station-modal-title').textContent = '📏 Uji Lab 1: Viskositas Kinematik & Densitas (SNI 7182)';
+    document.getElementById('station-modal-body').innerHTML = `
+      <div class="info-callout">
+        <strong>Mengapa Viskositas & Densitas Diuji?</strong><br>
+        Viskositas (kekentalan) menentukan kelancaran aliran bahan bakar menuju ruang bakar dan kualitas pengabutan (atomisasi) injektor.<br>
+        • <strong>Standar Viskositas Kinematik (40°C):</strong> <code>2,3 – 6,0 mm²/s (cSt)</code><br>
+        • <strong>Standar Densitas (40°C):</strong> <code>850 – 890 kg/m³</code>
+      </div>
+      <div class="lab-panel" style="text-align:center;">
+        <p style="margin-bottom:12px;">Jatuhkan bola viskometer dan baca hidrometer digital pada sampel biodiesel Anda:</p>
+        ${measured ? `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+            <div style="background:#0f172a; padding:12px; border-radius:10px; border:2px solid #10b981;">
+              <div style="font-size:12px; color:#94a3b8;">Hasil Viskositas (40°C)</div>
+              <div style="font-size:20px; font-weight:800; color:#34d399;">4,45 mm²/s</div>
+              <div style="font-size:11px; color:#6ee7b7;">✔ Memenuhi SNI (2,3–6,0)</div>
+            </div>
+            <div style="background:#0f172a; padding:12px; border-radius:10px; border:2px solid #10b981;">
+              <div style="font-size:12px; color:#94a3b8;">Hasil Densitas (40°C)</div>
+              <div style="font-size:20px; font-weight:800; color:#34d399;">874 kg/m³</div>
+              <div style="font-size:11px; color:#6ee7b7;">✔ Memenuhi SNI (850–890)</div>
+            </div>
+          </div>
+          <div class="success-callout">✅ <strong>Lulus Uji Viskositas & Densitas!</strong> Pengabutan bahan bakar di injektor diesel akan berlangsung sempurna.</div>
+        ` : `
+          <button class="btn-pixel btn-green" onclick="runViscTest()">🔬 Jalankan Pengukuran Viskometer & Hidrometer</button>
+        `}
+      </div>
+    `;
+  };
+  window.runViscTest = () => {
+    measured = true;
+    GameState.labTests.viskositasDone = true;
+    AudioEngine.success();
+    updateHUD();
+    render();
+  };
+  render();
+  document.getElementById('station-modal').classList.add('active');
+}
+
+function openPhTestModal() {
+  let tested = GameState.labTests.phClarityDone;
+  const render = () => {
+    document.getElementById('station-modal-title').textContent = '🎨 Uji Lab 2: Kadar pH & Kejernihan Optik';
+    document.getElementById('station-modal-body').innerHTML = `
+      <div class="info-callout">
+        <strong>Tujuan Pengujian pH & Kejernihan:</strong><br>
+        Memastikan tidak ada sisa katalis basa (KOH) maupun sabun yang tertinggal setelah proses pencucian. Biodiesel yang baik harus memiliki <strong>pH netral (6,8 – 7,4)</strong> dan berwarna kuning keemasan jernih tanpa endapan air.
+      </div>
+      <div class="lab-panel" style="text-align:center;">
+        ${tested ? `
+          <div style="display:inline-flex; align-items:center; gap:14px; background:#0f172a; padding:14px 22px; border-radius:12px; border:2px solid #10b981; margin-bottom:12px;">
+            <div style="width:26px; height:64px; background:#22c55e; border-radius:6px; border:2px solid #fff;"></div>
+            <div style="text-align:left;">
+              <div style="font-weight:800; color:#34d399; font-size:16px;">pH Terukur: 7,0 (Netral Sempurna)</div>
+              <div style="font-size:12px; color:#cbd5e1;">Kejernihan Optik: Jernih, bebas emulsi air & bebas residu sabun.</div>
+            </div>
+          </div>
+          <div class="success-callout">✅ <strong>Lulus Uji pH & Kejernihan!</strong> Aman dari risiko korosi tangki maupun penyumbatan filter.</div>
+        ` : `
+          <button class="btn-pixel btn-green" onclick="runPhTest()">🧪 Celupkan Kertas Indikator pH & Cek Kejernihan</button>
+        `}
+      </div>
+    `;
+  };
+  window.runPhTest = () => {
+    tested = true;
+    GameState.labTests.phClarityDone = true;
+    AudioEngine.success();
+    updateHUD();
+    render();
+  };
+  render();
+  document.getElementById('station-modal').classList.add('active');
+}
+
+function openFlashPointTestModal() {
+  let tested = GameState.labTests.flashPointDone;
+  const render = () => {
+    document.getElementById('station-modal-title').textContent = '🔥 Uji Lab 3: Titik Nyala (Flash Point Tester)';
+    document.getElementById('station-modal-body').innerHTML = `
+      <div class="info-callout">
+        <strong>Keunggulan Keselamatan Penyimpanan Biodiesel:</strong><br>
+        Titik nyala (<em>Flash Point</em>) adalah suhu terendah di mana uap bahan bakar dapat menyala sesaat ketika terkena percikan api. Standar SNI mensyaratkan titik nyala biodiesel minimal <strong>100°C</strong> (jauh lebih aman dibanding solar biasa yang sekitar 52–60°C), sekaligus membuktikan tidak ada sisa metanol mudah terbakar yang tertinggal.
+      </div>
+      <div class="lab-panel" style="text-align:center;">
+        ${tested ? `
+          <div style="background:#0f172a; padding:14px; border-radius:12px; border:2px solid #10b981; margin-bottom:12px;">
+            <div style="font-size:13px; color:#94a3b8;">Suhu Titik Nyala Terukur (Pensky-Martens Closed Cup)</div>
+            <div style="font-size:24px; font-weight:800; color:#34d399; margin:4px 0;">148°C</div>
+            <div style="font-size:12px; color:#6ee7b7;">✔ Jauh di atas batas minimum SNI (≥ 100°C) — Sangat aman disimpan & didistribusikan!</div>
+          </div>
+          <div class="success-callout">✅ <strong>Lulus Uji Titik Nyala!</strong> Seluruh parameter pengujian mutu laboratorium telah terpenuhi.</div>
+        ` : `
+          <button class="btn-pixel btn-amber" onclick="runFlashTest()">🔥 Jalankan Pengujian Titik Nyala Tertutup</button>
+        `}
+      </div>
+    `;
+  };
+  window.runFlashTest = () => {
+    tested = true;
+    GameState.labTests.flashPointDone = true;
+    AudioEngine.success();
+    updateHUD();
+    render();
+  };
+  render();
+  document.getElementById('station-modal').classList.add('active');
+}
+
+function openApplicationModal(target) {
+  if (!isLabComplete()) {
+    AudioEngine.warn();
+    showDialogue(
+      '⚠️ Wajib Uji Mutu Laboratorium',
+      `Sebelum menyalurkan biodiesel ke mesin dan masyarakat, selesaikan seluruh <strong>3 Pengujian Mutu Laboratorium SNI</strong> di ruangan sebelah kiri terlebih dahulu!`
+    );
+    return;
+  }
+
+  const appData = {
+    genset: {
+      key: 'gensetPowered',
+      title: '⚡ Aplikasi 1: Genset Pembangkit Listrik Mandiri Desa',
+      desc: 'Generator diesel stasioner yang memasok listrik bersih untuk penerangan desa, klinik kesehatan, dan fasilitas pengolahan hasil pertanian lokal.',
+      blendNote: 'Menggunakan <strong>Formulasi 80% (B80)</strong> untuk memaksimalkan kemandirian energi nabati lokal dan menekan emisi karbon pembangkit listrik hingga 68%.',
+      impact: '💡 120 Rumah Tangga Desa Terlistriki Energi Hijau • Emisi CO₂ Turun 68%'
+    },
+    traktor: {
+      key: 'traktorPowered',
+      title: '🚜 Aplikasi 2: Traktor Pertanian Berkelanjutan',
+      desc: 'Alat mesin pertanian (alsintan) yang mengolah lahan perkebunan dan sawah, menciptakan siklus ekonomi sirkular dari hasil panen kembali menjadi energi.',
+      blendNote: 'Menggunakan <strong>Formulasi 20% (B20)</strong> yang kompatibel langsung dengan mesin traktor standar tanpa modifikasi dan meningkatkan daya lumas pompa injektor.',
+      impact: '🌾 Produktivitas Pertanian Meningkat • Siklus Energi Sirkular Desa Mandiri'
+    },
+    bus: {
+      key: 'busPowered',
+      title: '🚌 Aplikasi 3: Bus Transportasi Publik Ramah Lingkungan',
+      desc: 'Armada angkutan umum perkotaan yang beroperasi setiap hari dengan udara buang jauh lebih bersih dan bebas asap hitam pekat.',
+      blendNote: 'Dapat beroperasi dengan <strong>Formulasi 20% (B20)</strong> pada armada eksisting maupun <strong>Formulasi 80% (B80)</strong> pada armada baru dengan selang tahan ester.',
+      impact: '🌿 Kualitas Udara Kota Lebih Bersih • Partikulat Jelaga Berkurang Drastis'
+    }
+  };
+
+  const info = appData[target];
+  const render = () => {
+    const done = GameState.applications[info.key];
+    document.getElementById('station-modal-title').textContent = info.title;
+    document.getElementById('station-modal-body').innerHTML = `
+      <div class="info-callout">${info.desc}</div>
+      <div class="lab-panel">
+        <p style="margin-bottom:10px;">${info.blendNote}</p>
+        ${done ? `
+          <div class="success-callout">
+            <strong>✅ Mesin Beroperasi Optimal dengan Biodiesel Nusantara!</strong><br>
+            ${info.impact}
+          </div>
+        ` : `
+          <button class="btn-pixel btn-green" onclick="activateApp('${info.key}')">
+            ⛽ Isi Bahan Bakar Biodiesel & Nyalakan Mesin
+          </button>
+        `}
+      </div>
+    `;
+  };
+
+  window.activateApp = (key) => {
+    GameState.applications[key] = true;
+    AudioEngine.success();
+    updateHUD();
+    render();
+    if (GameState.applications.gensetPowered && GameState.applications.traktorPowered && GameState.applications.busPowered) {
+      setTimeout(() => {
+        closeStationModal();
+        showDialogue(
+          '🏆 Selamat! Seluruh Misi Riset & Aplikasi Biodiesel Selesai!',
+          `Luar biasa, <strong>${GameState.player.name}</strong>!<br><br>
+          Anda telah berhasil menuntaskan seluruh siklus pembelajaran dan praktik produksi biodiesel:<br>
+          ✔ Mengenal peralatan & bahan baku produksi<br>
+          ✔ Menerapkan prosedur Keselamatan dan Kesehatan Kerja (K3) & MSDS<br>
+          ✔ Menjalankan reaksi transesterifikasi dengan metanol & katalis KOH<br>
+          ✔ Memahami perbedaan teknis Formulasi 20% (B20) dan 80% (B80)<br>
+          ✔ Menguji mutu biodiesel sesuai standar laboratorium SNI<br>
+          ✔ Menerapkan biodiesel sebagai energi hijau terbarukan bagi masyarakat!`
+        );
+      }, 650);
+    }
+  };
+
+  render();
+  document.getElementById('station-modal').classList.add('active');
+}
+
+// ==================== 8. BUKU SAKU & ENSIKLOPEDIA BIODIESEL ====================
+function openGuidebook(defaultTab = 'alat') {
+  renderGuideTab(defaultTab);
+  document.getElementById('guide-modal').classList.add('active');
+}
+
+function closeGuidebook() {
+  document.getElementById('guide-modal').classList.remove('active');
+}
+
+function renderGuideTab(tab) {
+  const tabs = document.querySelectorAll('#guide-tabs .tab-btn');
+  const mapIdx = { alat: 0, k3: 1, proses: 2, formulasi: 3, uji: 4, aplikasi: 5 };
+  tabs.forEach((btn, i) => btn.classList.toggle('active', i === mapIdx[tab]));
+
+  const area = document.getElementById('guide-content-area');
+  const contents = {
+    alat: `
+      <div class="lab-panel">
+        <h4 style="color:#38bdf8; margin-bottom:8px;">🧰 Alat & Bahan Utama Produksi Biodiesel</h4>
+        <ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13px;">
+          <li><strong>Minyak Nabati / Minyak Jelantah (Trigliserida):</strong> Sumber asam lemak utama. Minyak jelantah harus disaring dan dipanaskan terlebih dahulu untuk menghilangkan sisa air.</li>
+          <li><strong>Metanol (CH₃OH):</strong> Alkohol rantai pendek yang bereaksi dengan trigliserida menghasilkan metil ester (biodiesel) dan gliserol.</li>
+          <li><strong>Katalis Kalium Hidroksida (KOH):</strong> Katalis basa kuat (1% massa minyak) untuk mempercepat reaksi pada suhu rendah.</li>
+          <li><strong>Gelas Beaker & Labu Erlenmeyer:</strong> Wadah reaksi kaca tahan panas; leher sempit Erlenmeyer meminimalkan penguapan metanol.</li>
+          <li><strong>Hotplate Magnetic Stirrer & Termometer:</strong> Menjaga suhu reaksi tetap stabil pada 55–60°C dan mengaduk campuran secara homogen.</li>
+          <li><strong>Corong Pisah (Separatory Funnel):</strong> Memisahkan lapisan biodiesel (atas) dari lapisan gliserol (bawah) berdasarkan perbedaan massa jenis.</li>
+        </ul>
+      </div>`,
+    k3: `
+      <div class="lab-panel">
+        <h4 style="color:#f59e0b; margin-bottom:8px;">🦺 Keselamatan & Kesehatan Kerja (K3) Laboratorium</h4>
+        <ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13px;">
+          <li><strong>Alat Pelindung Diri (APD) Wajib:</strong> Jas laboratorium, sarung tangan nitril tahan bahan kimia, kacamata pelindung (<em>goggles</em>), dan masker respirator uap organik.</li>
+          <li><strong>Penanganan Metanol:</strong> Sangat mudah terbakar dan beracun. Jauhkan dari api terbuka dan pastikan ventilasi/lemari asam aktif.</li>
+          <li><strong>Penanganan KOH:</strong> Korosif kuat dan eksotermis saat dilarutkan. Selalu tambahkan serpihan KOH perlahan ke dalam metanol sambil diaduk.</li>
+          <li><strong>Tanggap Darurat:</strong> Gunakan APAR Kelas B/C untuk kebakaran cairan kimia, dan gunakan <em>Eyewash / Safety Shower</em> minimal 15 menit jika kulit atau mata terkena percikan bahan kimia.</li>
+        </ul>
+      </div>`,
+    proses: `
+      <div class="lab-panel">
+        <h4 style="color:#34d399; margin-bottom:8px;">⚗️ Proses Kimia Transesterifikasi</h4>
+        <p style="font-size:13px; margin-bottom:8px;">
+          Transesterifikasi adalah reaksi kimia antara <strong>trigliserida</strong> (dalam minyak nabati) dengan <strong>alkohol (metanol)</strong> menggunakan bantuan <strong>katalis basa (KOH)</strong> untuk menghasilkan <strong>Fatty Acid Methyl Ester (Biodiesel)</strong> dan produk samping <strong>Gliserol</strong>.
+        </p>
+        <ol style="padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13px;">
+          <li><strong>Pembuatan Kalium Metoksida:</strong> Melarutkan 1% KOH ke dalam metanol (rasio molar metanol:minyak 6:1).</li>
+          <li><strong>Pemanasan & Pengadukan:</strong> Mencampurkan larutan metoksida ke dalam minyak bersuhu 55–60°C selama ±60 menit dengan pengaduk magnetik.</li>
+          <li><strong>Pengendapan (Decanting):</strong> Mendiamkan cairan dalam corong pisah hingga gliserol mengendap di lapisan bawah.</li>
+          <li><strong>Pencucian & Pengeringan:</strong> Membilas biodiesel dengan air hangat untuk menghilangkan sisa katalis/sabun lalu mengeringkannya pada suhu 105°C.</li>
+        </ol>
+      </div>`,
+    formulasi: `
+      <div class="lab-panel">
+        <h4 style="color:#38bdf8; margin-bottom:8px;">📊 Perbandingan Formulasi Biodiesel 20% (B20) vs 80% (B80)</h4>
+        <div class="compare-grid">
+          <div style="background:#0f172a; padding:12px; border-radius:10px; border:1px solid #0284c7;">
+            <strong style="color:#38bdf8;">Formulasi 20% (B20 = 20% Biodiesel + 80% Solar)</strong>
+            <ul style="padding-left:16px; font-size:12px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+              <li>Langsung kompatibel dengan mesin diesel standar tanpa modifikasi tangki atau selang.</li>
+              <li>Viskositas dan karakteristik aliran dingin hampir sama dengan solar murni.</li>
+              <li>Menurunkan emisi karbon dan partikulat jelaga sekitar 15–20%.</li>
+            </ul>
+          </div>
+          <div style="background:#0f172a; padding:12px; border-radius:10px; border:1px solid #10b981;">
+            <strong style="color:#34d399;">Formulasi 80% (B80 = 80% Biodiesel + 20% Solar)</strong>
+            <ul style="padding-left:16px; font-size:12px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+              <li>Kandungan bioenergi sangat tinggi sehingga menekan emisi gas rumah kaca hingga >65%.</li>
+              <li>Memiliki viskositas lebih tinggi dan daya lumas (<em>lubricity</em>) unggul, namun membutuhkan selang bahan bakar tahan ester (<em>Viton</em>).</li>
+              <li>Cocok untuk genset stasioner, kapal, dan armada transportasi terbarukan.</li>
+            </ul>
+          </div>
+        </div>
+      </div>`,
+    uji: `
+      <div class="lab-panel">
+        <h4 style="color:#fbbf24; margin-bottom:8px;">🔬 Parameter Uji Mutu Laboratorium (SNI 7182)</h4>
+        <ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13px;">
+          <li><strong>Viskositas Kinematik (40°C):</strong> 2,3 – 6,0 mm²/s agar pengabutan bahan bakar di ruang bakar optimal.</li>
+          <li><strong>Densitas (40°C):</strong> 850 – 890 kg/m³ untuk menjaga rasio udara-bahan bakar yang presisi.</li>
+          <li><strong>Kadar pH & Kejernihan:</strong> pH netral (~7,0) dan tampilan jernih membuktikan tidak ada sisa KOH maupun sabun.</li>
+          <li><strong>Titik Nyala (Flash Point):</strong> Minimal 100°C, menjamin keamanan tinggi saat penyimpanan dan transportasi serta memastikan bebas sisa metanol.</li>
+        </ul>
+      </div>`,
+    aplikasi: `
+      <div class="lab-panel">
+        <h4 style="color:#34d399; margin-bottom:8px;">🌍 Pemanfaatan Biodiesel sebagai Energi Terbarukan</h4>
+        <ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13px;">
+          <li><strong>Pembangkit Listrik (Genset Desa):</strong> Menyediakan listrik mandiri berbasis sumber daya nabati lokal.</li>
+          <li><strong>Sektor Pertanian & Perkebunan:</strong> Menggerakkan traktor dan mesin panen dalam ekosistem ekonomi sirkular.</li>
+          <li><strong>Transportasi Publik & Logistik:</strong> Mengurangi ketergantungan impor bahan bakar fosil serta memperbaiki kualitas udara perkotaan.</li>
+          <li><strong>Nilai Tambah Produk Samping:</strong> Gliserol hasil pemisahan dapat diolah menjadi sabun ramah lingkungan, kosmetik, dan bahan farmasi.</li>
+        </ul>
+      </div>`
+  };
+  area.innerHTML = contents[tab] || '';
+}
+
+// ==================== 9. DIALOG & KONTROL INPUT ====================
+function showDialogue(speaker, htmlText) {
+  document.getElementById('dialogue-speaker').innerHTML = speaker;
+  document.getElementById('dialogue-body').innerHTML = htmlText;
+  document.getElementById('dialogue-box').style.display = 'flex';
+}
+
+function closeDialogue() {
+  document.getElementById('dialogue-box').style.display = 'none';
+}
+
+function closeStationModal() {
+  document.getElementById('station-modal').classList.remove('active');
+}
+
+const Keys = { up: false, down: false, left: false, right: false };
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeDialogue();
+    closeStationModal();
+    closeGuidebook();
+    return;
+  }
+
+  // Abaikan kontrol jalan jika ada modal terbuka atau sedang mengetik nama
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  const anyModalOpen = document.querySelector('.modal-overlay.active') || document.getElementById('dialogue-box').style.display === 'flex';
+  if (anyModalOpen) {
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (document.getElementById('dialogue-box').style.display === 'flex') {
+        e.preventDefault();
+        closeDialogue();
+      }
+    }
+    return;
+  }
+
+  if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') Keys.up = true;
+  if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') Keys.down = true;
+  if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') Keys.left = true;
+  if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') Keys.right = true;
+  if (e.key === ' ' || e.key === 'e' || e.key === 'E') {
+    e.preventDefault();
+    triggerInteraction();
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') Keys.up = false;
+  if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') Keys.down = false;
+  if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') Keys.left = false;
+  if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') Keys.right = false;
+});
+
+// Kontrol D-Pad Sentuh & Mouse
+document.querySelectorAll('.dpad-btn').forEach(btn => {
+  const dir = btn.dataset.dir;
+  const startPress = (e) => { e.preventDefault(); Keys[dir] = true; btn.classList.add('pressed'); };
+  const endPress = (e) => { e.preventDefault(); Keys[dir] = false; btn.classList.remove('pressed'); };
+  btn.addEventListener('mousedown', startPress);
+  btn.addEventListener('mouseup', endPress);
+  btn.addEventListener('mouseleave', endPress);
+  btn.addEventListener('touchstart', startPress, { passive: false });
+  btn.addEventListener('touchend', endPress, { passive: false });
+});
+
+let nearestInteractable = null;
+
+function triggerInteraction() {
+  if (document.getElementById('dialogue-box').style.display === 'flex') {
+    closeDialogue();
+    return;
+  }
+  if (document.querySelector('.modal-overlay.active')) return;
+  if (nearestInteractable && nearestInteractable.action) {
+    nearestInteractable.action();
+  }
+}
+
+// ==================== 10. MESIN RENDER DUNIA & GAME LOOP ====================
+const canvas = document.getElementById('worldCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  const wrapper = document.getElementById('game-wrapper');
+  canvas.width = wrapper.clientWidth;
+  canvas.height = wrapper.clientHeight;
+  ctx.imageSmoothingEnabled = false;
+}
+window.addEventListener('resize', resizeCanvas);
+
+function canWalkTo(nx, ny) {
+  const zone = Zones[GameState.currentZone];
+  const radius = 13;
+  const points = [
+    [nx - radius, ny - radius * 0.5],
+    [nx + radius, ny - radius * 0.5],
+    [nx - radius, ny + radius * 0.8],
+    [nx + radius, ny + radius * 0.8]
+  ];
+
+  for (const [px, py] of points) {
+    const col = Math.floor(px / TILE);
+    const row = Math.floor(py / TILE);
+    if (col < 0 || col >= MAP_COLS || row < 0 || row >= MAP_ROWS) return false;
+    if (zone.map[row][col] === 1) return false;
+  }
+
+  for (const obj of zone.objects) {
+    if (!obj.solid) continue;
+    const ox1 = obj.x * TILE + 4;
+    const oy1 = obj.y * TILE + 4;
+    const ox2 = (obj.x + obj.w) * TILE - 4;
+    const oy2 = (obj.y + obj.h) * TILE - 4;
+    if (nx + radius > ox1 && nx - radius < ox2 && ny + radius * 0.8 > oy1 && ny - radius * 0.5 < oy2) {
+      return false;
+    }
+  }
+  return true;
+}
+
+let stepTimer = 0;
+function update(dt) {
+  if (!GameState.started) return;
+  const anyModalOpen = document.querySelector('.modal-overlay.active') || document.getElementById('dialogue-box').style.display === 'flex';
+
+  let vx = 0;
+  let vy = 0;
+  if (!anyModalOpen) {
+    if (Keys.up) vy -= 1;
+    if (Keys.down) vy += 1;
+    if (Keys.left) vx -= 1;
+    if (Keys.right) vx += 1;
+  }
+
+  if (vx !== 0 || vy !== 0) {
+    const len = Math.hypot(vx, vy);
+    vx /= len;
+    vy /= len;
+
+    if (Math.abs(vx) > Math.abs(vy)) {
+      GameState.player.dir = vx < 0 ? 'left' : 'right';
+    } else {
+      GameState.player.dir = vy < 0 ? 'up' : 'down';
+    }
+
+    const nextX = GameState.player.x + vx * GameState.player.speed * dt;
+    const nextY = GameState.player.y + vy * GameState.player.speed * dt;
+
+    if (canWalkTo(nextX, GameState.player.y)) GameState.player.x = nextX;
+    if (canWalkTo(GameState.player.x, nextY)) GameState.player.y = nextY;
+
+    GameState.player.moving = true;
+    GameState.player.frame += dt * 11;
+    stepTimer += dt;
+    if (stepTimer > 0.28) {
+      stepTimer = 0;
+      AudioEngine.step();
+    }
+  } else {
+    GameState.player.moving = false;
+    GameState.player.frame = 0;
+  }
+
+  // Deteksi objek interaktif terdekat
+  const zone = Zones[GameState.currentZone];
+  let bestObj = null;
+  let bestDist = 86;
+
+  for (const obj of zone.objects) {
+    const cx = (obj.x + obj.w * 0.5) * TILE;
+    const cy = (obj.y + obj.h * 0.5) * TILE;
+    const dist = Math.hypot(GameState.player.x - cx, GameState.player.y - cy);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestObj = obj;
+    }
+  }
+
+  nearestInteractable = bestObj;
+  const promptEl = document.getElementById('interact-prompt');
+  if (bestObj && !anyModalOpen) {
+    promptEl.style.display = 'flex';
+    document.getElementById('interact-label').textContent = `[SPASI / AKSI] ${bestObj.label}`;
+  } else {
+    promptEl.style.display = 'none';
+  }
+
+  // Pembaruan partikel lingkungan
+  if (Math.random() < 0.25) {
+    if (GameState.currentZone === 'produksi') {
+      GameState.particles.push({
+        x: 8.5 * TILE + (Math.random() - 0.5) * 30,
+        y: 3.3 * TILE,
+        vy: -24 - Math.random() * 18,
+        life: 1.2,
+        color: '#34d399'
+      });
+    } else if (GameState.currentZone === 'lab_aplikasi' && GameState.applications.gensetPowered) {
+      GameState.particles.push({
+        x: 12.5 * TILE + (Math.random() - 0.5) * 20,
+        y: 2 * TILE,
+        vy: -30,
+        life: 1.0,
+        color: '#a7f3d0'
+      });
+    }
+  }
+
+  GameState.particles.forEach(p => {
+    p.y += p.vy * dt;
+    p.life -= dt;
+  });
+  GameState.particles = GameState.particles.filter(p => p.life > 0);
+}
+
+function drawTileMap(zone) {
+  for (let r = 0; r < MAP_ROWS; r++) {
+    for (let c = 0; c < MAP_COLS; c++) {
+      const t = zone.map[r][c];
+      const px = c * TILE;
+      const py = r * TILE;
+
+      if (t === 0) {
+        // Lantai ubin laboratorium/gudang
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#1e293b' : '#192234';
+        ctx.fillRect(px, py, TILE, TILE);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.strokeRect(px, py, TILE, TILE);
+      } else if (t === 1) {
+        // Dinding industri pixel art
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(px, py, TILE, TILE);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 10);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(px + 2, py + 2, TILE - 4, 6);
+      } else if (t === 2) {
+        // Lantai zona peringatan K3
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#422006' : '#1e293b';
+        ctx.fillRect(px, py, TILE, TILE);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+        ctx.fillRect(px, py, TILE, 6);
+      } else if (t === 3) {
+        // Rumput luar ruangan
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#065f46' : '#047857';
+        ctx.fillRect(px, py, TILE, TILE);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(px + 10, py + 14, 4, 4);
+        ctx.fillRect(px + 30, py + 32, 4, 4);
+      } else if (t === 4) {
+        // Jalan aspal uji kendaraan
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(px, py, TILE, TILE);
+        if (r === 7 && c % 2 === 0) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(px + 8, py + TILE - 4, 24, 4);
+        }
+      }
+    }
+  }
+}
+
+function drawWorldObjects(zone, timeSec) {
+  for (const obj of zone.objects) {
+    const px = obj.x * TILE;
+    const py = obj.y * TILE;
+    const pw = obj.w * TILE;
+    const ph = obj.h * TILE;
+    const isNear = nearestInteractable && nearestInteractable.id === obj.id;
+
+    if (obj.type === 'door') {
+      // Pintu transisi antar-zona
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.fillRect(px, py, pw, ph);
+      ctx.strokeStyle = isNear ? '#fde047' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PINTU', px + pw / 2, py + ph / 2 + 4);
+      continue;
+    }
+
+    if (obj.type === 'npc') {
+      drawCharacterSprite(ctx, px + TILE / 2, py + TILE - 4, 1.45, obj.npcCfg, Math.sin(timeSec * 2) * 0.2, false);
+      // Tag nama NPC
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillRect(px - 28, py - 18, TILE + 56, 16);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 10px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(obj.label.split('(')[0].trim(), px + TILE / 2, py - 7);
+      continue;
+    }
+
+    // Stasiun Meja / Rak Interaktif Pixel Art
+    const pulse = Math.sin(timeSec * 4) * 2;
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.fillRect(px + 4, py + ph - 4, pw - 4, 8);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(px + 2, py + 4, pw - 4, ph - 6);
+
+    ctx.fillStyle = obj.color || '#38bdf8';
+    ctx.fillRect(px + 5, py + 7, pw - 10, 10);
+
+    ctx.strokeStyle = isNear ? '#fde047' : (obj.color || '#38bdf8');
+    ctx.lineWidth = isNear ? 3 : 2;
+    ctx.strokeRect(px + 2, py + 4, pw - 4, ph - 6);
+
+    // Ikon di tengah meja
+    ctx.font = '22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(obj.icon || '🔬', px + pw / 2, py + ph / 2 + 12 + pulse * 0.4);
+
+    // Indikator tanda seru jika belum selesai
+    let showMarker = true;
+    if (obj.id === 'mat_minyak' && GameState.collectedMaterials.minyak) showMarker = false;
+    if (obj.id === 'mat_metanol' && GameState.collectedMaterials.metanol) showMarker = false;
+    if (obj.id === 'mat_koh' && GameState.collectedMaterials.koh) showMarker = false;
+    if (obj.id === 'tool_glassware' && GameState.collectedMaterials.beaker_erlenmeyer) showMarker = false;
+    if (obj.id === 'tool_stirrer' && GameState.collectedMaterials.stirrer_hotplate) showMarker = false;
+    if (obj.id === 'tool_funnel' && GameState.collectedMaterials.corong_pisah) showMarker = false;
+    if (obj.id === 'k3_locker' && isK3Complete()) showMarker = false;
+    if (obj.id === 'k3_msds' && GameState.k3.msds_checked) showMarker = false;
+    if (obj.id === 'prod_metoksida' && GameState.production.metoksidaReady) showMarker = false;
+    if (obj.id === 'prod_reaktor' && GameState.production.transesterifikasiDone) showMarker = false;
+    if (obj.id === 'prod_formulasi' && GameState.production.formulation80Done && GameState.production.formulation20Done) showMarker = false;
+    if (obj.id === 'prod_decanting' && GameState.production.decantingDone) showMarker = false;
+    if (obj.id === 'lab_viskositas' && GameState.labTests.viskositasDone) showMarker = false;
+    if (obj.id === 'lab_ph' && GameState.labTests.phClarityDone) showMarker = false;
+    if (obj.id === 'lab_flashpoint' && GameState.labTests.flashPointDone) showMarker = false;
+    if (obj.id === 'app_genset' && GameState.applications.gensetPowered) showMarker = false;
+    if (obj.id === 'app_traktor' && GameState.applications.traktorPowered) showMarker = false;
+    if (obj.id === 'app_bus' && GameState.applications.busPowered) showMarker = false;
+
+    if (showMarker) {
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(px + pw / 2, py - 8 + pulse, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('!', px + pw / 2, py - 4 + pulse);
+    } else {
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(px + pw / 2, py - 8, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillText('✓', px + pw / 2, py - 5);
+    }
+  }
+}
+
+function render(timeSec) {
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const worldW = MAP_COLS * TILE;
+  const worldH = MAP_ROWS * TILE;
+  const scale = Math.min(canvas.width / worldW, canvas.height / worldH) * 0.96;
+  const offsetX = (canvas.width - worldW * scale) / 2;
+  const offsetY = (canvas.height - worldH * scale) / 2 + 12;
+
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+  ctx.scale(scale, scale);
+
+  const zone = Zones[GameState.currentZone];
+  drawTileMap(zone);
+  drawWorldObjects(zone, timeSec);
+
+  // Gambar Karakter Pemain
+  drawCharacterSprite(
+    ctx,
+    GameState.player.x,
+    GameState.player.y + 12,
+    1.45,
+    GameState.player,
+    GameState.player.frame,
+    true
+  );
+
+  // Label Nama Pemain di atas kepala
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  const nameW = Math.max(64, GameState.player.name.length * 6.5 + 14);
+  ctx.fillRect(GameState.player.x - nameW / 2, GameState.player.y - 48, nameW, 15);
+  ctx.fillStyle = '#34d399';
+  ctx.font = 'bold 10px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(GameState.player.name, GameState.player.x, GameState.player.y - 37);
+
+  // Gambar Partikel Uap / Gelembung Reaksi
+  for (const p of GameState.particles) {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+let lastTime = 0;
+function gameLoop(timestamp) {
+  const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+  lastTime = timestamp;
+  update(dt);
+  render(timestamp / 1000);
+  requestAnimationFrame(gameLoop);
+}
+
+// Inisialisasi saat halaman dimuat
+window.onload = function () {
+  resizeCanvas();
+  initCharacterCreatorUI();
+  updateHUD();
+  requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>
